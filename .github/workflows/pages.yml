@@ -30,7 +30,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - run: mvn -B -ntp clean install site site:stage -Pmut -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
+      # `install` is required: the site plugin resolves the skin from the local repository.
+      - run: mvn -B -ntp clean install site site:stage -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
 
       - uses: actions/configure-pages@v6
 
