@@ -18,21 +18,11 @@
     --code-fg: rgb(7 54 66);
     --code-border: var(--cc-border);
 
-    /* Syntax Highlighting (Solarized Light inspired) */
+    /* JXR source colouring (Solarized Light inspired) */
     --hl-comment: rgb(147 161 161);
     --hl-keyword: rgb(133 153 0);
-    --hl-name: var(--code-fg);
     --hl-const: rgb(181 137 0);
-    --hl-attr: rgb(38 139 210);
-    --hl-entity: rgb(203 75 22);
-    --hl-error: rgb(220 50 47);
-    --hl-num: rgb(211 54 130);
     --hl-str: rgb(42 161 152);
-    --hl-op: rgb(108 113 196);
-    --hl-diff-del-bg: rgba(239, 68, 68, .18);
-    --hl-diff-ins-bg: rgba(34, 197, 94, .18);
-    --hl-diff-del-x: rgba(239, 68, 68, .30);
-    --hl-diff-ins-x: rgba(34, 197, 94, .30);
 
     /* Status colours for Maven reports (surefire, jacoco, …) */
     --st-success: rgb(42 161 152);
@@ -66,16 +56,7 @@
 
         --hl-keyword: rgb(163 196 0);
         --hl-const: rgb(224 179 75);
-        --hl-attr: rgb(78 164 224);
-        --hl-entity: rgb(240 121 43);
-        --hl-error: rgb(239 68 68);
-        --hl-num: rgb(244 114 182);
         --hl-str: rgb(51 209 182);
-        --hl-op: rgb(159 134 255);
-        --hl-diff-del-bg: rgba(239, 68, 68, .25);
-        --hl-diff-ins-bg: rgba(34, 197, 94, .25);
-        --hl-diff-del-x: rgba(239, 68, 68, .45);
-        --hl-diff-ins-x: rgba(34, 197, 94, .45);
 
         --st-success: rgb(51 209 182);
         --st-failure: rgb(239 68 68);
@@ -107,16 +88,7 @@
 
     --hl-keyword: rgb(163 196 0);
     --hl-const: rgb(224 179 75);
-    --hl-attr: rgb(78 164 224);
-    --hl-entity: rgb(240 121 43);
-    --hl-error: rgb(239 68 68);
-    --hl-num: rgb(244 114 182);
     --hl-str: rgb(51 209 182);
-    --hl-op: rgb(159 134 255);
-    --hl-diff-del-bg: rgba(239, 68, 68, .25);
-    --hl-diff-ins-bg: rgba(34, 197, 94, .25);
-    --hl-diff-del-x: rgba(239, 68, 68, .45);
-    --hl-diff-ins-x: rgba(34, 197, 94, .45);
 
     --st-success: rgb(51 209 182);
     --st-failure: rgb(239 68 68);
@@ -204,22 +176,11 @@ a.externalLink::after {
     max-height: 100%;
 }
 
-.hero-grid, .cards, .home-grid {
+.home-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 1.5rem;
     align-items: start;
-}
-
-@media (min-width: 800px) {
-    .hero-grid {
-        grid-template-columns: 1.4fr .6fr;
-    }
-
-    .cards {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-    }
 }
 
 @media (min-width: 900px) {
@@ -237,7 +198,7 @@ a.externalLink::after {
 }
 
 /* 3. COMPONENTS */
-.card, .post-card {
+.card {
     border: 1px solid var(--cc-border);
     border-radius: 0;
     padding: 1rem;
@@ -247,34 +208,6 @@ a.externalLink::after {
 .card h3 {
     margin: 0 0 .5rem;
     font-size: 1rem;
-}
-
-.post-meta {
-    color: var(--cc-muted);
-    font-size: .9rem;
-}
-
-.btn {
-    display: inline-block;
-    padding: .5rem .9rem;
-    border-radius: 0;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.btn-primary {
-    background: var(--cc-primary);
-    color: rgb(255 255 255);
-}
-
-.btn-ghost {
-    border: 1px solid currentColor;
-    color: var(--cc-primary);
-    background: transparent;
-}
-
-.btn:hover {
-    filter: brightness(0.95);
 }
 
 .theme-toggle {
@@ -331,16 +264,6 @@ a.externalLink::after {
     }
 }
 
-.tag {
-    display: inline-block;
-    padding: .15rem .5rem;
-    border-radius: 0;
-    margin: 0 .5rem .25rem 0;
-    background: var(--cc-primary-10);
-    color: var(--cc-primary);
-    font-size: .85em;
-}
-
 blockquote {
     border-left: 4px solid var(--cc-primary);
     padding: .5rem 1rem;
@@ -357,7 +280,7 @@ blockquote {
     word-break: break-word;
 }
 
-pre, .highlight, .highlighter-rouge .highlight, .diagram, table, .diagram-render, pre.source, .source pre {
+pre, .diagram, table, .diagram-render, pre.source, .source pre {
     max-width: 100%;
     overflow-x: auto;
     overflow-y: auto;
@@ -620,213 +543,17 @@ a.poweredBy img {
     margin-block: 1rem;
 }
 
-/* 9. SYNTAX HIGHLIGHTING (Rouge / AsciiDoctor / generic .highlight) */
-.highlighter-rouge .highlight, .diagram, pre.source, .source pre {
+/* 9. CODE BLOCKS (Doxia div.source > pre and AsciiDoc source blocks) */
+.diagram, pre.source, .source pre {
     color: var(--code-fg);
     background: var(--code-bg);
     border: 1px solid var(--code-border);
     border-radius: 0;
 }
 
-.highlight {
-    line-height: 1.45;
-}
-
-.highlight pre {
-    padding: .5rem .75rem;
-    margin: 0;
-    background: var(--code-bg);
-}
-
 pre.source {
     padding: .5rem .75rem;
 }
-
-.highlight .c, .highlight .cm, .highlight .c1 {
-    color: var(--hl-comment);
-    font-style: italic;
-}
-
-.highlight .cp {
-    color: var(--hl-const);
-}
-
-.highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt {
-    color: var(--hl-keyword);
-}
-
-.highlight .n, .highlight .nx {
-    color: var(--hl-name);
-}
-
-.highlight .nc, .highlight .no {
-    color: var(--hl-const);
-}
-
-.highlight .na, .highlight .nf, .highlight .nn, .highlight .nt {
-    color: var(--hl-attr);
-}
-
-.highlight .ni {
-    color: var(--hl-entity);
-}
-
-.highlight .ne {
-    color: var(--hl-error);
-}
-
-.highlight .l, .highlight .m, .highlight .mb, .highlight .mf, .highlight .mh, .highlight .mi, .highlight .il, .highlight .mo {
-    color: var(--hl-num);
-}
-
-.highlight .s, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .s1, .highlight .s2, .highlight .se, .highlight .sh, .highlight .si, .highlight .sr, .highlight .ss, .highlight .sx {
-    color: var(--hl-str);
-}
-
-.highlight .o, .highlight .ow {
-    color: var(--hl-op);
-}
-
-.highlight .p {
-    color: var(--hl-name);
-}
-
-.highlight .gd {
-    color: var(--code-fg);
-    background: var(--hl-diff-del-bg);
-    box-shadow: inset 4px 0 0 rgb(239 68 68);
-}
-
-.highlight .gi {
-    color: var(--code-fg);
-    background: var(--hl-diff-ins-bg);
-    box-shadow: inset 4px 0 0 rgb(34 197 94);
-}
-
-.highlight .gd .x {
-    background: var(--hl-diff-del-x);
-}
-
-.highlight .gi .x {
-    background: var(--hl-diff-ins-x);
-}
-
-.highlight .gr {
-    color: rgb(248 113 113);
-}
-
-.highlight .gh {
-    color: rgb(147 197 253);
-    font-weight: 600;
-}
-
-.highlight .gs {
-    font-weight: 600;
-}
-
-.highlight .ge {
-    font-style: italic;
-}
-
-/* CodeRay syntax highlighting (coderay-css=style emits inline styles;
-   coderay-css=class emits these span classes inside .source pre) */
-.source pre .co, .source pre .c {
-    color: var(--hl-comment);
-    font-style: italic;
-}
-
-/* comment */
-.source pre .kw, .source pre .r {
-    color: var(--hl-keyword);
-}
-
-/* keyword / reserved */
-.source pre .co.doc {
-    color: var(--hl-comment);
-    font-style: italic;
-}
-
-/* doc comment */
-.source pre .s, .source pre .s1, .source pre .s2 {
-    color: var(--hl-str);
-}
-
-/* string */
-.source pre .sy {
-    color: var(--hl-str);
-}
-
-/* symbol */
-.source pre .i, .source pre .il {
-    color: var(--hl-num);
-}
-
-/* integer / float */
-.source pre .fl {
-    color: var(--hl-num);
-}
-
-/* float */
-.source pre .cl, .source pre .nc {
-    color: var(--hl-const);
-}
-
-/* class name */
-.source pre .fu, .source pre .nf {
-    color: var(--hl-attr);
-}
-
-/* function / method */
-.source pre .an {
-    color: var(--hl-attr);
-}
-
-/* annotation */
-.source pre .er {
-    color: var(--hl-error);
-}
-
-/* error */
-.source pre .op {
-    color: var(--hl-op);
-}
-
-/* operator */
-.source pre .pc {
-    color: var(--hl-entity);
-}
-
-/* predefined constant */
-.source pre .pp {
-    color: var(--hl-const);
-}
-
-/* preprocessor */
-.source pre .dl {
-    color: var(--hl-str);
-}
-
-/* string delimiter */
-.source pre .sh {
-    color: var(--hl-str);
-}
-
-/* shell */
-.source pre .iv {
-    color: var(--hl-num);
-}
-
-/* instance variable */
-.source pre .cv {
-    color: var(--hl-num);
-}
-
-/* class variable */
-.source pre .gv {
-    color: var(--hl-num);
-}
-
-/* global variable */
 
 /* JXR (cross-referenced source) — colour matches our token set */
 .jxr_comment {
@@ -852,12 +579,6 @@ pre.source {
 }
 
 /* 10. DIAGRAMS */
-.diagram-title {
-    font-weight: 600;
-    margin: .25rem 0 .5rem;
-    color: var(--cc-muted);
-}
-
 .diagram-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -990,12 +711,6 @@ td.flake, .flake > td, tr.flake td {
     margin-right: .25em;
 }
 
-/* "Powered by" banner area in old reports */
-img.imageLink {
-    border: 0;
-    vertical-align: middle;
-}
-
 /* 12. MISC COMPONENTS */
 .list-compact {
     margin: .25rem 0;
@@ -1064,11 +779,6 @@ img.imageLink {
     }
 }
 
-.toc-list .toc-level-3 {
-    margin-left: 1rem;
-    opacity: .9;
-}
-
 .skip-link {
     position: absolute;
     left: -9999px;
@@ -1098,7 +808,7 @@ img.imageLink {
         background: white;
     }
 
-    .btn, nav, header, footer, .site-header, .site-footer, .home-sidebar, .breadcrumbs, .post-edit-link {
+    nav, header, footer, .site-header, .site-footer, .home-sidebar, .breadcrumbs, .post-edit-link {
         display: none !important;
     }
 
@@ -1106,7 +816,7 @@ img.imageLink {
         grid-template-columns: 1fr !important;
     }
 
-    .card, .post-card, pre, .diagram-source, .diagram-render {
+    .card, pre, .diagram-source, .diagram-render {
         border: none;
         background: white;
     }
