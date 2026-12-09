@@ -37,6 +37,10 @@
       const headings = this.extractHeadings();
 
       if (headings.length < this.config.minHeadings) {
+        const container = document.querySelector(this.config.containerSelector);
+        if (container) {
+          container.remove();
+        }
         return;
       }
 
@@ -58,14 +62,19 @@
           return;
         }
 
-        // Assign ID if not present
-        if (!element.id) {
-          element.id = `heading-${index}`;
+        const level = parseInt(element.tagName[1]);
+        if (level > this.config.maxHeadingLevel) {
+          return;
         }
 
-        const level = parseInt(element.tagName[1]);
+        const existingAnchor = element.querySelector('a[id]');
+        const id = element.id || (existingAnchor && existingAnchor.id) || `heading-${index}`;
+        if (!element.id && !existingAnchor) {
+          element.id = id;
+        }
+
         headings.push({
-          id: element.id,
+          id: id,
           text: element.textContent.trim(),
           level: level,
           element: element
@@ -73,6 +82,20 @@
       });
 
       return headings;
+    },
+
+    /**
+     * Resolve a heading id to the heading element, preferring a stable AsciiDoc anchor.
+     */
+    resolveTarget: function(id) {
+      if (!id) {
+        return null;
+      }
+      const target = document.getElementById(id);
+      if (!target) {
+        return null;
+      }
+      return target.closest('h2, h3, h4, h5, h6') || target;
     },
 
     /**
@@ -165,14 +188,19 @@
 
       links.forEach((link) => {
         link.addEventListener('click', (e) => {
-          if (this.config.smoothScroll) {
-            e.preventDefault();
-            const target = document.querySelector(link.getAttribute('href'));
-            if (target) {
-              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              window.history.pushState(null, '', link.getAttribute('href'));
-            }
+          const href = link.getAttribute('href');
+          const target = this.resolveTarget(href ? href.slice(1) : '');
+          if (!target || !this.config.smoothScroll) {
+            return;
           }
+
+          e.preventDefault();
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({
+            behavior: reduced ? 'auto' : 'smooth',
+            block: 'start'
+          });
+          window.history.pushState(null, '', href);
         });
       });
 
@@ -186,8 +214,16 @@
      * Attach scroll listener for highlighting active section
      */
     attachScrollListener: function() {
+      let scheduled = false;
       window.addEventListener('scroll', () => {
-        this.updateActiveLink();
+        if (scheduled) {
+          return;
+        }
+        scheduled = true;
+        window.requestAnimationFrame(() => {
+          scheduled = false;
+          this.updateActiveLink();
+        });
       }, { passive: true });
 
       // Initial update
@@ -202,7 +238,7 @@
       let activeLink = null;
 
       links.forEach((link) => {
-        const target = document.querySelector(link.getAttribute('href'));
+        const target = this.resolveTarget(link.dataset.headingId);
         if (target) {
           const rect = target.getBoundingClientRect();
           // Check if heading is in view (within 30% from top)
@@ -212,12 +248,14 @@
         }
       });
 
-      // Remove previous active class
-      links.forEach((link) => link.classList.remove('active'));
+      links.forEach((link) => {
+        link.classList.remove('active');
+        link.removeAttribute('aria-current');
+      });
 
-      // Add active class to current link
       if (activeLink) {
         activeLink.classList.add('active');
+        activeLink.setAttribute('aria-current', 'location');
       }
     }
   };

@@ -1,8 +1,10 @@
 ## Generic link macro: renders an <a> with the right class for external links.
 #macro ( link $href $name $target $img $position $alt $border $width $height $title )
-    #set ( $linkTitle = ' title="' + $name + '"' )
+    #set ( $safeName = $esc.xml($name) )
+    #set ( $safeHref = $esc.xml($href) )
+    #set ( $linkTitle = ' title="' + $safeName + '"' )
     #if( $target )
-        #set ( $linkTarget = ' target="' + $target + '"' )
+        #set ( $linkTarget = ' target="' + $esc.xml($target) + '"' )
     #else
         #set ( $linkTarget = "" )
     #end
@@ -13,12 +15,12 @@
     #end
     #if ( $img )
         #if ( $position == "left" )
-        <a href="$href"$linkClass$linkTarget$linkTitle>#image( $img $alt $border $width $height $title ) $name</a>##
+        <a href="$safeHref"$linkClass$linkTarget$linkTitle>#image( $img $alt $border $width $height $title ) $safeName</a>##
         #else
-        <a href="$href"$linkClass$linkTarget$linkTitle>$name #image( $img $alt $border $width $height $title )</a>##
+        <a href="$safeHref"$linkClass$linkTarget$linkTitle>$safeName #image( $img $alt $border $width $height $title )</a>##
         #end
     #else
-    <a href="$href"$linkClass$linkTarget$linkTitle>$name</a>##
+    <a href="$safeHref"$linkClass$linkTarget$linkTitle>$safeName</a>##
     #end
 #end
 
@@ -27,12 +29,12 @@
         #if ( !$decoration.isLink( $img ) )
             #set ( $imgSrc = $PathTool.calculateLink( $img, $relativePath ) )
             #set ( $imgSrc = $imgSrc.replaceAll( '\\', '/' ) )
-            #set ( $imgSrc = ' src="' + $imgSrc + '"' )
+            #set ( $imgSrc = ' src="' + $esc.xml($imgSrc) + '"' )
         #else
-            #set ( $imgSrc = ' src="' + $img + '"' )
+            #set ( $imgSrc = ' src="' + $esc.xml($img) + '"' )
         #end
         #if( $alt )
-            #set ( $imgAlt = ' alt="' + $alt + '"' )
+            #set ( $imgAlt = ' alt="' + $esc.xml($alt) + '"' )
         #else
             #set ( $imgAlt = ' alt=""' )
         #end
@@ -47,7 +49,7 @@
             #set ( $imgHeight = "" )
         #end
         #if( $title )
-            #set ( $imgTitle = ' title="' + $title + '"' )
+            #set ( $imgTitle = ' title="' + $esc.xml($title) + '"' )
         #else
             #set ( $imgTitle = "" )
         #end
@@ -62,10 +64,10 @@
             #set ( $href = $PathTool.calculateLink( $item.href, $relativePath ).replaceAll(
                 '\\', '/' ) )
             #if ( $decoration.isLink( $item.href ) )
-            <a class="externalLink" href="$href"#if( $item.target )
-               target="$item.target"#end>$item.name</a>
+            <a class="externalLink" href="$esc.xml($href)"#if( $item.target )
+               target="$esc.xml($item.target)"#end>$esc.xml($item.name)</a>
             #else
-            <a href="$href">$item.name</a>
+            <a href="$esc.xml($href)">$esc.xml($item.name)</a>
             #end
         #end
     #end
@@ -122,7 +124,7 @@
 
     #if ( $alignedFileName == $currentItemHref )
 
-    <li class="$collapse active"><span class="active-link">$item.name</span>##
+    <li class="$collapse active"><span class="active-link" aria-current="page">$esc.xml($item.name)</span>##
     #else
 
     <li class="$collapse">#link( $currentItemHref $item.name $item.target $item.img $item.position $item.alt $item.border $item.width $item.height $item.title )##
@@ -142,8 +144,8 @@
 #macro ( mainMenu $menus )
     #foreach( $menu in $menus )
         #if ( $menu.name && $menu.items && $menu.items.size() > 0 )
-        <nav class="card sidebar-menu" aria-label="$menu.name">
-            <h3>$menu.name</h3>
+        <nav class="card sidebar-menu" aria-label="$esc.xml($menu.name)">
+            <h3>$esc.xml($menu.name)</h3>
             <ul class="sidebar-nav">
                 #foreach( $item in $menu.items )
             #menuItem( $item )
@@ -197,9 +199,9 @@
         #end
         #if ( ${project.organization} )
             #if ( ${project.organization.name} && ${project.organization.url} )
-            <a href="$project.organization.url">${project.organization.name}</a>.
+            <a href="$esc.xml($project.organization.url)">$esc.xml($project.organization.name)</a>.
             #elseif ( ${project.organization.name} )
-                ${project.organization.name}.
+                $esc.xml($project.organization.name).
             #end
         #end
     #end
@@ -229,8 +231,8 @@
                 #set ( $img = $PathTool.calculateLink( $img, $relativePath ).replaceAll(
                     '\\', '/' ) )
             #end
-        <a class="poweredBy" href="$href" title="$name">
-            <img src="$img" alt="$name"/>
+        <a class="poweredBy" href="$esc.xml($href)" title="$esc.xml($name)">
+            <img src="$esc.xml($img)" alt="$esc.xml($name)"/>
         </a>
         #end
     #else
@@ -312,20 +314,20 @@
 ## Open Graph and Twitter Card tags
 #macro ( openGraph )
     #if ( $project.name )
-    <meta property="og:site_name" content="$project.name"/>
+    <meta property="og:site_name" content="$esc.xml($project.name)"/>
     #end
-<meta property="og:title" content="$title"/>
+<meta property="og:title" content="$esc.xml($title)"/>
 <meta property="og:type" content="website"/>
     #if ( $cleanDesc )
-    <meta property="og:description" content="$cleanDesc"/>
+    <meta property="og:description" content="$esc.xml($cleanDesc)"/>
     #elseif ( $project.description )
         #set( $cleanDesc = $project.description.replaceAll(
-            '[\r\n]+', ' ').replace('"', '').trim() )
-    <meta property="og:description" content="$cleanDesc"/>
+            '[\r\n]+', ' ').trim() )
+    <meta property="og:description" content="$esc.xml($cleanDesc)"/>
     #end
     #if ( $project.url )
-    <meta property="og:url" content="$project.url/$alignedFileName"/>
-    <link rel="canonical" href="$project.url/$alignedFileName"/>
+    <meta property="og:url" content="$esc.xml($project.url)/$esc.xml($alignedFileName)"/>
+    <link rel="canonical" href="$esc.xml($project.url)/$esc.xml($alignedFileName)"/>
     #end
     #set( $logoEl = $decoration.custom.getChild( 'logo' ) )
     #if( $logoEl )
@@ -333,11 +335,11 @@
         #if( !$decoration.isLink( $logoSrc ) && $project.url )
             #set( $logoSrc = $project.url + "/" + $logoSrc )
         #end
-    <meta property="og:image" content="$logoSrc"/>
+    <meta property="og:image" content="$esc.xml($logoSrc)"/>
     #end
 <meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="$title"/>
+<meta name="twitter:title" content="$esc.xml($title)"/>
     #if ( $cleanDesc )
-    <meta name="twitter:description" content="$cleanDesc"/>
+    <meta name="twitter:description" content="$esc.xml($cleanDesc)"/>
     #end
 #end

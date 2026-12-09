@@ -7,7 +7,11 @@
     #if( $docRenderingContext.doxiaSource ) $docRenderingContext.doxiaSourcePath#end##
 #end
  at $date -->
-<html#if ( $locale ) lang="$locale.language"#end>
+#set( $htmlLang = "en" )
+#if( $locale && $locale.language && $locale.language.trim() != "" )
+    #set( $htmlLang = $locale.language )
+#end
+<html lang="$htmlLang">
 <head>
     <meta charset="$outputEncoding"/>
     <script>
@@ -16,28 +20,24 @@
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
-    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title>$title</title>
+    <title>$esc.xml($title)</title>
     #if( $project.description )
         #set( $cleanDesc = $project.description.replaceAll(
-            '[\r\n]+', ' ').replace('"', '').trim() )
-        <meta name="description" content="$cleanDesc"/>
+            '[\r\n]+', ' ').trim() )
+        <meta name="description" content="$esc.xml($cleanDesc)"/>
     #end
     <link rel="stylesheet" href="$relativePath/css/stylesheet.css"
           type="text/css" media="all"/>
     #foreach( $author in $authors )
-        <meta name="author" content="$author"/>
+        <meta name="author" content="$esc.xml($author)"/>
     #end
     #if ( $documentDate )
         <meta name="date" content="$documentDate"/>
     #end
-    #if ( $locale )
-        <meta http-equiv="Content-Language" content="$locale.language"/>
-    #end
     #set( $faviconEl = $decoration.custom.getChild( 'favicon' ) )
     #if( $faviconEl )
-        <link rel="icon" href="$relativePath/$faviconEl.getValue()"/>
+        <link rel="icon" href="$esc.xml("$relativePath/$faviconEl.getValue()")"/>
     #end
     #if( $decoration.body.head )
         $render.eval( $decoration.body.head )
@@ -61,7 +61,7 @@
                     #set( $logoSrc = $PathTool.calculateLink( $logoSrc, $relativePath ).replaceAll(
                         '\\', '/' ) )
                 #end
-                <span class="logo" aria-hidden="true"><img src="$logoSrc"
+                <span class="logo" aria-hidden="true"><img src="$esc.xml($logoSrc)"
                                                            alt=""/></span>
             #elseif( $decoration.bannerLeft && $decoration.bannerLeft.src )
                 #set( $bSrc = $decoration.bannerLeft.src )
@@ -69,13 +69,15 @@
                     #set( $bSrc = $PathTool.calculateLink( $bSrc, $relativePath ).replaceAll(
                         '\\', '/' ) )
                 #end
-                <span class="logo" aria-hidden="true"><img src="$bSrc" alt=""/></span>
+                <span class="logo" aria-hidden="true"><img src="$esc.xml($bSrc)" alt=""/></span>
             #end
-            <span>#if( $decoration.bannerLeft && $decoration.bannerLeft.name )$decoration.bannerLeft.name#else$project.name#end</span>
+            <span>#if( $decoration.bannerLeft && $decoration.bannerLeft.name )$esc.xml($decoration.bannerLeft.name)#else$esc.xml($project.name)#end</span>
         </a>
         <nav class="site-header__nav" aria-label="Primary">
             #headerLinks( $decoration.body.links )
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme">
+            <button id="theme-toggle" class="theme-toggle" type="button"
+                    aria-label="Toggle color theme" aria-pressed="false"
+                    title="Toggle color theme">
                 <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m 12,7
 c -2.76,0 -5,2.24 -5,5 0,2.76 2.24,5 5,5 2.76,0 5,-2.24 5,-5
@@ -145,7 +147,7 @@ Z"/>
     </div>
 </header>
 
-<main id="main" class="container-wide" style="padding: 1rem 0 2rem">
+<main id="main" class="container-wide">
     #if ( $decoration.body.breadcrumbs && $decoration.body.breadcrumbs.size() > 0 )
         <nav class="breadcrumbs" aria-label="Breadcrumb">
             #breadcrumbs( $decoration.body.breadcrumbs )
@@ -158,15 +160,13 @@ Z"/>
                 #set( $editUrl = $docRenderingContext.getDoxiaSourcePath( $decoration.edit ).replaceFirst(
                     "\.git/", "/blob/main/" ) )
                 <div class="post-edit-link">
-                    <a href="$editUrl">Edit this page</a>
+                    <a href="$esc.xml($editUrl)">Edit this page</a>
                 </div>
             #end
         </article>
         <aside class="home-sidebar" aria-label="Sidebar">
-            <nav class="card sidebar-menu" aria-label="table of contents">
-                <ul class="sidebar-nav">
-                    #setupTableOfContents({'minHeadings': 2})
-                </ul>
+            <nav class="card sidebar-menu" aria-label="Table of contents">
+                #setupTableOfContents({'minHeadings': 2})
             </nav>
             #mainMenu( $decoration.body.menus )
             #publishVersionCard()
@@ -177,9 +177,9 @@ Z"/>
 <footer class="site-footer" role="contentinfo">
     <div class="site-footer__inner container-wide">
         <div>
-            <strong>$project.name</strong>
+            <strong>$esc.xml($project.name)</strong>
             #if( $project.description )
-                <p class="muted">$project.description</p>
+                <p class="muted">$esc.xml($project.description)</p>
             #end
         </div>
         #if( $decoration.body.footer )
@@ -205,11 +205,13 @@ Z"/>
     /* Theme toggle logic */
     const themeToggle = document.getElementById('theme-toggle');
     if (themeToggle) {
+        const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(isDark()));
         themeToggle.addEventListener('click', function () {
-            const currentTheme = document.documentElement.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            const newTheme = isDark() ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
+            themeToggle.setAttribute('aria-pressed', String(newTheme === 'dark'));
         });
     }
 </script>

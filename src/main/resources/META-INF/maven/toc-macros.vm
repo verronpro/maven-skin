@@ -46,14 +46,8 @@
             #if( $options && $options.minHeadings )
                 minHeadings: $options.minHeadings,
             #end
-            #if( $options && $options.smoothScroll != false )
-            smoothScroll: #if( $options.smoothScroll == false )false#else
-                true#end,
-            #end
-            #if( $options && $options.highlightActiveSection != false )
-            highlightActiveSection: #if( $options.highlightActiveSection == false )false#else
-                true#end
-            #end
+            smoothScroll: #if( $options && $options.smoothScroll == false )false#else true#end,
+            highlightActiveSection: #if( $options && $options.highlightActiveSection == false )false#else true#end
         };
 
         // Initialize TOC Generator when available
