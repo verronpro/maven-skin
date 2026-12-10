@@ -1,0 +1,142 @@
+name: IndexNow submission
+
+on:
+  workflow_call:
+    inputs:
+      host:
+        description: Host that owns the key file and the sitemap, without a scheme.
+        required: true
+        type: string
+      key:
+        description: IndexNow key, published as https://<host>/<key>.txt.
+        required: true
+        type: string
+      sitemap:
+        description: Absolute URL of the sitemap to submit.
+        required: true
+        type: string
+      skip-unchanged:
+        description: Skip the submission when the URL set matches the last successful run.
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait for the key file and the sitemap to be live
+        env:
+          HOST: ${{ inputs.host }}
+          KEY: ${{ inputs.key }}
+          SITEMAP: ${{ inputs.sitemap }}
+        run: |
+          set -euo pipefail
+          key_url="https://${HOST}/${KEY}.txt"
+          for attempt in $(seq 1 30); do
+            key_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$key_url" || true)"
+            sitemap_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITEMAP" || true)"
+            if [ "$key_code" = "200" ] && [ "$sitemap_code" = "200" ]; then
+              echo "::notice::key file and sitemap answered 200"
+              exit 0
+            fi
+            echo "attempt ${attempt}: key ${key_code}, sitemap ${sitemap_code}; retrying in 15s"
+            sleep 15
+          done
+          echo "::error::timed out waiting for ${key_url} and ${SITEMAP}"
+          exit 1
+
+      - name: Restore the last submitted URL set
+        if: inputs.skip-unchanged
+        uses: actions/cache@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ inputs.host }}-${{ github.run_id }}
+          restore-keys: |
+            indexnow-${{ inputs.host }}-
+
+      - name: Collect URLs from the sitemap
+        env:
+          HOST: ${{ inputs.host }}
+          SITEMAP: ${{ inputs.sitemap }}
+        run: |
+          set -euo pipefail
+          mkdir -p .indexnow
+          curl -sS --max-time 60 "$SITEMAP" -o sitemap.xml
+          python3 - "$HOST" > urls.txt <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          host = sys.argv[1]
+          namespace = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          root = ET.parse("sitemap.xml").getroot()
+          seen, urls = set(), []
+          for loc in root.findall(".//s:loc", namespace):
+              url = (loc.text or "").strip()
+              if not url.startswith("https://%s/" % host):
+                  continue
+              if url in seen:
+                  continue
+              seen.add(url)
+              urls.append(url)
+          print("\n".join(urls[:10000]))
+          PY
+          count="$(grep -c . urls.txt || true)"
+          if [ "$count" = "0" ]; then
+            echo "::error::no URL for ${HOST} in ${SITEMAP}"
+            exit 1
+          fi
+          echo "collected ${count} URLs for ${HOST}"
+
+      - name: Submit to IndexNow
+        env:
+          HOST: ${{ inputs.host }}
+          KEY: ${{ inputs.key }}
+          SKIP_UNCHANGED: ${{ inputs.skip-unchanged }}
+        run: |
+          set -euo pipefail
+          if [ "$SKIP_UNCHANGED" = "true" ] && cmp -s urls.txt .indexnow/urls.txt; then
+            echo "::notice::URL set unchanged since the last submission; skipping"
+            exit 0
+          fi
+          python3 - "$HOST" "$KEY" > payload.json <<'PY'
+          import json
+          import sys
+
+          host, key = sys.argv[1], sys.argv[2]
+          urls = [line.strip() for line in open("urls.txt", encoding="utf-8") if line.strip()]
+          json.dump(
+              {
+                  "host": host,
+                  "key": key,
+                  "keyLocation": "https://%s/%s.txt" % (host, key),
+                  "urlList": urls,
+              },
+              sys.stdout,
+          )
+          PY
+          for attempt in 1 2 3 4; do
+            code="$(curl -sS -o response.txt -w '%{http_code}' --max-time 60 \
+              -X POST https://api.indexnow.org/indexnow \
+              -H 'Content-Type: application/json; charset=utf-8' \
+              --data @payload.json || true)"
+            if [ "$code" = "200" ] || [ "$code" = "202" ]; then
+              echo "::notice::submitted $(grep -c . urls.txt) URLs for ${HOST} (HTTP ${code})"
+              cp urls.txt .indexnow/urls.txt
+              exit 0
+            fi
+            if [ "$code" = "429" ] || [ "${code#5}" != "$code" ]; then
+              wait_seconds=$((attempt * 15))
+              echo "attempt ${attempt}: HTTP ${code}; retrying in ${wait_seconds}s"
+              sleep "$wait_seconds"
+              continue
+            fi
+            echo "::error::IndexNow rejected the submission with HTTP ${code}: $(head -c 500 response.txt)"
+            exit 1
+          done
+          echo "::error::IndexNow kept failing after 4 attempts"
+          exit 1
