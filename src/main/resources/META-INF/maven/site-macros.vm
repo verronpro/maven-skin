@@ -157,18 +157,39 @@
     #ecosystemMenu()
 #end
 
-## Shared ecosystem links, identical on every Verron.pro docs site.
+## Optional link card for related sites. Configured in site.xml so the skin
+## carries no site-specific links:
+##   <custom><ecosystem><title>Ecosystem</title>
+##     <link href="https://example.org/docs" label="Docs"/>
+##   </ecosystem></custom>
+## Without the element the card is not rendered at all.
 #macro ( ecosystemMenu )
-<nav class="card sidebar-menu" aria-label="Ecosystem">
-    <h3>Ecosystem</h3>
+#set ( $ecosystemEl = $decoration.custom.getChild( 'ecosystem' ) )
+#if ( $ecosystemEl )
+#set ( $ecosystemTitle = "Ecosystem" )
+#set ( $ecosystemTitleEl = $ecosystemEl.getChild( 'title' ) )
+#if ( $ecosystemTitleEl && $ecosystemTitleEl.getValue() != "" )
+#set ( $ecosystemTitle = $ecosystemTitleEl.getValue() )
+#end
+#set ( $ecosystemLinks = $ecosystemEl.getChildren( 'link' ) )
+#if ( $ecosystemLinks && $ecosystemLinks.size() > 0 )
+<nav class="card sidebar-menu" aria-label="$esc.xml($ecosystemTitle)">
+    <h3>$esc.xml($ecosystemTitle)</h3>
     <ul class="sidebar-nav">
-        <li><a class="externalLink" href="https://office-stamper.verron.pro">Office-stamper</a></li>
-        <li><a class="externalLink" href="https://asciidoc.verron.pro">AsciiDoc Tools</a></li>
-        <li><a class="externalLink" href="https://imageio.verron.pro">ImageIO Tools</a></li>
-        <li><a class="externalLink" href="https://maven-skin.verron.pro">Maven Skin</a></li>
-        <li><a class="externalLink" href="https://verron.pro/projects.html">All projects</a></li>
+#foreach ( $ecosystemLink in $ecosystemLinks )
+#set ( $ecosystemHref = $ecosystemLink.getAttribute( 'href' ) )
+#set ( $ecosystemLabel = $ecosystemLink.getAttribute( 'label' ) )
+#if ( !$ecosystemLabel || $ecosystemLabel == "" )
+#set ( $ecosystemLabel = $ecosystemHref )
+#end
+#if ( $ecosystemHref && $ecosystemHref != "" )
+        <li><a class="externalLink" href="$esc.xml($ecosystemHref)">$esc.xml($ecosystemLabel)</a></li>
+#end
+#end
     </ul>
 </nav>
+#end
+#end
 #end
 
 ## Optional per-submodule search. Enable with <custom><search><enabled>true.
@@ -397,6 +418,9 @@
 ## #set( $ogImage ) before this macro runs; <custom><social><image> works site-wide.
 #macro ( openGraph )
     #set( $socialEl = $decoration.custom.getChild( 'social' ) )
+    #set( $twitterSite = "" )
+    #set( $ogLocale = "en_US" )
+    #set( $themeColor = "#007800" )
     #if ( $socialEl )
         #set( $socialImageEl = $socialEl.getChild( 'image' ) )
         #if ( $socialImageEl && !$ogImage )
@@ -406,7 +430,13 @@
         #if ( $socialDescriptionEl && !$pageDescription )
             #set( $pageDescription = $socialDescriptionEl.getValue() )
         #end
+        #set( $socialTwitterEl = $socialEl.getChild( 'twitterSite' ) )
+        #if ( $socialTwitterEl ) #set( $twitterSite = $socialTwitterEl.getValue() ) #end
+        #set( $socialLocaleEl = $socialEl.getChild( 'locale' ) )
+        #if ( $socialLocaleEl ) #set( $ogLocale = $socialLocaleEl.getValue() ) #end
     #end
+    #set( $themeColorEl = $decoration.custom.getChild( 'themeColor' ) )
+    #if ( $themeColorEl ) #set( $themeColor = $themeColorEl.getValue() ) #end
     #if ( !$pageDescription ) #set( $pageDescription = $cleanDesc ) #end
     #if ( !$ogImage )
         #set( $logoEl = $decoration.custom.getChild( 'logo' ) )
@@ -428,8 +458,8 @@
     #set( $canonicalUrl = $project.url + "/" + $canonicalFile )
     #if ( !$canonicalFile ) #set( $canonicalUrl = $project.url + "/" ) #end
 
-<meta name="theme-color" content="#007800"/>
-<meta property="og:locale" content="en_US"/>
+<meta name="theme-color" content="$esc.xml($themeColor)"/>
+<meta property="og:locale" content="$esc.xml($ogLocale)"/>
     #if ( $project.url )
 <link rel="sitemap" type="application/xml"
       href="$esc.xml($project.url)/sitemap.xml"/>
@@ -457,10 +487,36 @@
     #if ( $ogImage )
 <meta name="twitter:image" content="$esc.xml($ogImage)"/>
     #end
-<meta name="twitter:site" content="@j_verron"/>
+#if ( $twitterSite != "" )
+<meta name="twitter:site" content="$esc.xml($twitterSite)"/>
+#end
 
 ## Structured data: WebSite on every page, TechArticle on document pages.
 ## Entities are XML-escaped so the script stays valid JSON for all title text.
+## Publisher and author are read from the POM (<organization> and the first
+## <developer>) so the skin itself names no person and no site.
+#set ( $publisherName = $project.name )
+#set ( $publisherUrl = $project.url )
+#if ( $project.organization )
+#if ( $project.organization.name )
+#set ( $publisherName = $project.organization.name )
+#end
+#if ( $project.organization.url )
+#set ( $publisherUrl = $project.organization.url )
+#end
+#end
+#if ( !$publisherUrl ) #set ( $publisherUrl = "" ) #end
+#set ( $authorName = "" )
+#set ( $authorUrl = "" )
+#if ( $project.developers && $project.developers.size() > 0 )
+#set ( $leadDeveloper = $project.developers.get( 0 ) )
+#if ( $leadDeveloper.name ) #set ( $authorName = $leadDeveloper.name ) #end
+#if ( $leadDeveloper.url ) #set ( $authorUrl = $leadDeveloper.url ) #end
+#end
+#set( $jsonPublisher = $esc.xml($publisherName).replace( '"', '&quot;' ) )
+#set( $jsonPublisherUrl = $esc.xml($publisherUrl).replace( '"', '&quot;' ) )
+#set( $jsonAuthor = $esc.xml($authorName).replace( '"', '&quot;' ) )
+#set( $jsonAuthorUrl = $esc.xml($authorUrl).replace( '"', '&quot;' ) )
 #set( $jsonTitle = $esc.xml($title).replace( '"', '&quot;' ) )
 #set( $jsonName = $esc.xml($project.name).replace( '"', '&quot;' ) )
 #set( $jsonDesc = $esc.xml($pageDescription).replace( '"', '&quot;' ) )
@@ -472,15 +528,11 @@
   "@type": "WebSite",
   "name": "$jsonName",
   "url": "$jsonSite",
-  "inLanguage": "en",
-  "publisher": {
-    "@type": "Organization",
-    "name": "Verron.pro",
-    "url": "https://verron.pro"
-  }
+  "inLanguage": "$htmlLang",
+  "publisher": {"@type": "Organization", "name": "$jsonPublisher"#if ( $publisherUrl != "" ), "url": "$jsonPublisherUrl"#end}
 }
 </script>
-    #if ( $canonicalFile )
+#if ( $canonicalFile )
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -489,16 +541,10 @@
   "description": "$jsonDesc",
   "image": "$jsonImage",
   "url": "$jsonSite/$esc.xml($canonicalFile)",
-  "author": {
-    "@type": "Person",
-    "name": "Joseph Verron",
-    "url": "https://verron.pro"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Verron.pro",
-    "url": "https://verron.pro"
-  },
+#if ( $authorName != "" )
+  "author": {"@type": "Person", "name": "$jsonAuthor"#if ( $authorUrl != "" ), "url": "$jsonAuthorUrl"#end},
+#end
+  "publisher": {"@type": "Organization", "name": "$jsonPublisher"#if ( $publisherUrl != "" ), "url": "$jsonPublisherUrl"#end},
   "isPartOf": {
     "@type": "WebSite",
     "name": "$jsonName",
@@ -506,5 +552,5 @@
   }
 }
 </script>
-    #end
+#end
 #end

@@ -1,22 +1,22 @@
 @import url('fonts/dejavu.css');
 
 /*
- * Javadoc style sheet - Verron PRO theme
+ * Javadoc style sheet - Maven skin theme
  *
  * Based on original Oracle javadoc-stylesheet.css,
- * adapted to use Verron PRO light/dark color schemes.
+ * adapted to use Maven skin light/dark color schemes.
  *
  * Copyright (c) 2010, 2025, Oracle and/or its affiliates.
  * Licensed under the Universal Permissive License v 1.0.
  *
- * Theme colors and tokens from Verron PRO (verron.pro.css)
+ * Theme colors and tokens from Maven skin (tokens.css)
  * with light/dark mode support via prefers-color-scheme.
  */
 
-/* ===== Verron PRO theme variables ===== */
+/* ===== Skin theme variables ===== */
 
 :root {
-    /* Verron PRO light theme core tokens */
+    /* Maven skin light theme core tokens */
     --cc-primary: rgba(0, 120, 0, 1);
     --cc-accent: rgba(0, 120, 0, 1);
     --cc-primary-05: rgba(0, 120, 0, .05);
@@ -48,7 +48,7 @@
     --hl-str: rgb(42 161 152);
     --hl-op: rgb(108 113 196);
 
-    /* Javadoc-specific variables mapped to Verron PRO tokens */
+    /* Javadoc-specific variables mapped to Maven skin tokens */
     --body-background-color: var(--cc-bg);
     --body-text-color: var(--cc-text);
     --navbar-background-color: var(--cc-primary);
@@ -87,7 +87,7 @@
     --invalid-tag-background-color: rgba(220, 50, 47, 0.1);
     --invalid-tag-text-color: var(--st-failure);
 
-    /* Fonts – Verron PRO system stack */
+    /* Fonts – Maven skin system stack */
     --body-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --block-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --code-font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
@@ -172,7 +172,7 @@
 
 /*
  * The rest of the stylesheet is identical to the original Oracle javadoc-stylesheet.css,
- * but all color references now point to the Verron PRO custom properties defined above.
+ * but all color references now point to the Maven skin custom properties defined above.
  * No structural changes have been made – only variable values have been replaced.
  */
 
@@ -247,7 +247,7 @@ input::placeholder {
 
 /* Preserve all original layout, positioning, and responsive behavior */
 /* The following is the original javadoc-stylesheet.css content with variables already replaced above.
-   For brevity, the full original selector block is included here, but note that all colors now use the Verron PRO variables.
+   For brevity, the full original selector block is included here, but note that all colors now use the Maven skin variables.
    (The original file's entire rule set remains unchanged except for the variable definitions and the few hardcoded overrides above.)
 */
 

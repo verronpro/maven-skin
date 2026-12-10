@@ -63,7 +63,7 @@ Create `src/site/site.xml` to configure your site's navigation:
   <skin>
     <groupId>pro.verron</groupId>
     <artifactId>maven-skin</artifactId>
-    <version>1.0.13</version>
+    <version>1.0.16</version>
   </skin>
 
   <body>
@@ -81,6 +81,81 @@ Create `src/site/site.xml` to configure your site's navigation:
   </body>
 </site>
 ----
+
+=== Optional Site Settings
+
+The skin renders nothing that belongs to one particular site: branding, social
+metadata and cross-project links all come from the `<custom>` element of
+`site.xml`. Anything left unset falls back to your POM, so a project that
+configures nothing still gets correct metadata — `<organization>` supplies the
+structured-data publisher, the first `<developer>` supplies the article author,
+`<url>` supplies the canonical URL and the sitemap link.
+
+[source,xml]
+----
+<custom>
+  <logo>images/logo.png</logo>
+  <favicon>images/favicon.png</favicon>
+  <themeColor>#007800</themeColor>
+
+  <social>
+    <image>images/social-card.png</image>
+    <description>Short site-wide description for link previews</description>
+    <twitterSite>@yourhandle</twitterSite>
+    <locale>en_US</locale>
+  </social>
+
+  <ecosystem>
+    <title>Ecosystem</title>
+    <link href="https://docs.example.org" label="Documentation"/>
+    <link href="https://example.org/projects.html" label="All projects"/>
+  </ecosystem>
+
+  <search>
+    <enabled>true</enabled>
+  </search>
+
+  <analytics>
+    <googleAnalyticsId>G-XXXXXXXXXX</googleAnalyticsId>
+    <ahrefsKey>your-ahrefs-key</ahrefsKey>
+  </analytics>
+
+  <diagrams>
+    <enabled>true</enabled>
+    <krokiUrl>https://kroki.io/</krokiUrl>
+  </diagrams>
+</custom>
+----
+
+[cols="1,3",options="header"]
+|===
+| Element | Purpose
+
+| `logo` / `favicon`
+| Header logo and browser icon, as paths relative to the site root.
+
+| `themeColor`
+| Value of `<meta name="theme-color">`. Defaults to the skin's brand green.
+
+| `social/image`, `social/description`
+| Site-wide Open Graph and Twitter Card defaults; `<body><head>` can override both per page.
+
+| `social/twitterSite`
+| `twitter:site` handle. The tag is omitted when unset.
+
+| `social/locale`
+| `og:locale`. Defaults to `en_US`.
+
+| `ecosystem`
+| Sidebar card of related links, one `<link href="…" label="…"/>` per entry. No card is rendered when the element is absent, so the skin can be used by unrelated projects.
+
+| `search/enabled`
+| Adds the documentation search box. It reads `search.json` when the site publishes one and otherwise indexes `sitemap.xml`.
+
+| `analytics/googleAnalyticsId`, `analytics/ahrefsKey`
+| Enable the consent-gated analytics loader; nothing is injected before the visitor agrees.
+|===
+
 
 === Maven Site Plugin Configuration
 
