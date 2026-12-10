@@ -181,6 +181,13 @@ blockquote {
     word-break: break-word;
 }
 
+/* WCAG 2.2 target size: list links need at least 24px of clickable height. */
+.post-content li > a {
+    display: inline-block;
+    min-height: 24px;
+    padding-block: 3px;
+}
+
 pre, .diagram, table, .diagram-render, pre.source, .source pre {
     max-width: 100%;
     overflow-x: auto;
@@ -655,6 +662,7 @@ td.flake, .flake > td, tr.flake td {
     color: var(--cc-primary);
     text-decoration: none;
     display: block;
+    min-height: 24px;
     padding: .2rem 0;
 }
 
