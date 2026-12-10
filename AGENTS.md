@@ -5,39 +5,48 @@ guidance for this project; it does not assume any relationship to other projects
 
 ## Role
 
-A custom **Maven site skin** that styles Maven documentation sites. It is **documentation-only**:
-it is never a runtime dependency of any library.
+A custom **Maven site skin** that styles Maven documentation sites. It is a **resource-only**
+artifact: Velocity templates, CSS, JavaScript, images, and its own AsciiDoc documentation.
 
-## General development standards
+There are no Java sources, no JUnit tests, and no `module-info.java` in this repository. The
+packaged JAR is consumed by the Maven Site Plugin; it is never a runtime dependency of a library.
 
-This project uses **Java 25** and **Maven**.
+## Build
 
-### Build
-- `mvn clean install` — build this project.
-- `mvn clean install -DskipTests` — build without running tests.
-- `mvn site` — generate the Maven documentation site from `src/site/asciidoc/`.
+- `mvn clean install` — build and install the skin JAR locally.
+- `mvn clean install site site:stage` — build, install, generate the documentation site, and
+  stage it under `target/staging/`.
+- `mvn site` — generate the site only. This resolves the skin version from the local repository,
+  so run `mvn install` first if the current SNAPSHOT is not installed yet.
+- The build currently uses Java 25. Set `JAVA_HOME` when the default JDK differs.
 
-### Testing
-- JUnit 5 (Jupiter); use `@DisplayName` for descriptive names; follow Arrange-Act-Assert.
-- Tests live in `src/test/java/`.
-- `java.awt.headless=true` is set automatically by the Surefire plugin.
+## Testing
 
-### Code style
-- Java 25 features in use: records, JPMS modules (`module-info.java`), modern APIs.
-- Soft line-length limit: 120 characters. Indentation: 4 spaces.
-- Opening braces on the same line; `else` on a new line.
-- Naming: PascalCase for classes/interfaces, camelCase for methods/variables,
-  UPPER_SNAKE_CASE for constants.
-- Prefer composition over inheritance; static factory methods or builders for complex objects;
-  constructor injection for dependencies.
-- Javadoc required for all public elements; use Markdown syntax inside Javadoc.
-- Custom exceptions; do not swallow exceptions; use try-with-resources.
+There is no unit-test suite. Validate changes by building the site and checking the generated
+output:
+
+- Run `mvn -B -ntp clean install site site:stage`.
+- Inspect `target/staging/` for the affected pages and assets.
+- Browser-check interactive behavior: theme toggle, sidebar TOC, search, copy buttons, diagrams,
+  and the analytics consent banner.
+- Confirm that new or changed templates remain valid Velocity and that generated HTML has no
+  empty `lang`, broken anchors, or unresolved `$relativePath` references.
+
+## Code style
+
+- Velocity templates live in `src/main/resources/META-INF/maven/`; keep 4-space indentation.
+- Escape dynamic XML/HTML values with `$esc.xml(...)`.
+- CSS and JavaScript are vanilla; do not add a framework for a small enhancement.
+- Reuse the shared design tokens in `src/main/resources/css/tokens.css`.
+- Documentation lives in `src/site/asciidoc/`; update the canonical page rather than adding
+  orphaned root files.
+- Keep `.github/workflows/pages.yml` and the GitHub Pages guide aligned when changing the
+  deployment flow.
 
 ## Notes
 
-- Changes here affect the look of the `mvn site` output of any project that uses this skin.
-  Verify with `mvn site` after editing.
-- The skin's TOC feature is documented in the site (`src/site/asciidoc/toc.adoc` → "Table of Contents",
-  and the live `src/site/resources/toc-example.html` → "TOC Example"). These are the canonical TOC
-  references; edit them in the site, not as orphaned root files.
-- Keep styling consistent with common web design tokens where they overlap.
+- Changes here affect the look of `mvn site` output for every consumer project.
+- The TOC reference is `src/site/asciidoc/toc.adoc`; the live example is
+  `src/site/resources/toc-example.html`.
+- Keep the README version pin and the site examples on the current published release unless the
+  text explicitly describes a SNAPSHOT-only feature.

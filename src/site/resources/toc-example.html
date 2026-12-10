@@ -320,7 +320,7 @@
         </div>
         <div class="feature-card">
           <h4>♿ Accessible</h4>
-          <p>WCAG AA compliant with full keyboard navigation support</p>
+          <p>Native links, visible focus, and reduced-motion support</p>
         </div>
         <div class="feature-card">
           <h4>🎨 Customizable</h4>
@@ -461,57 +461,23 @@ $content</code></pre>
 
       <h3>Features</h3>
       <ul>
-        <li><strong>Keyboard Navigation:</strong> Full support with Tab, Enter, and Space keys</li>
+        <li><strong>Keyboard Navigation:</strong> Native link focus with Tab and Enter</li>
         <li><strong>Screen Readers:</strong> Semantic HTML with proper heading hierarchy</li>
         <li><strong>Focus Indicators:</strong> Clear focus rings for keyboard users</li>
-        <li><strong>High Contrast:</strong> Special styling for high contrast mode</li>
         <li><strong>Reduced Motion:</strong> Respects user motion preferences</li>
       </ul>
 
       <div class="highlight-box">
         <p>
-          ✓ <strong>WCAG AA Compliant:</strong> The TOC feature meets Web Content Accessibility Guidelines Level AA standards.
+          These are implementation features, not a claim of a specific WCAG conformance level. Run your own audit before making that claim.
         </p>
       </div>
 
       <h2 id="browser-support">Browser Support</h2>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Browser</th>
-            <th>Version</th>
-            <th>Support</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Chrome</td>
-            <td>60+</td>
-            <td>✅ Full</td>
-          </tr>
-          <tr>
-            <td>Firefox</td>
-            <td>55+</td>
-            <td>✅ Full</td>
-          </tr>
-          <tr>
-            <td>Safari</td>
-            <td>12+</td>
-            <td>✅ Full</td>
-          </tr>
-          <tr>
-            <td>Edge</td>
-            <td>15+</td>
-            <td>✅ Full</td>
-          </tr>
-          <tr>
-            <td>IE</td>
-            <td>11</td>
-            <td>⚠️ Basic</td>
-          </tr>
-        </tbody>
-      </table>
+      <p>
+        The TOC uses modern JavaScript and is supported by current Chrome, Firefox, Safari, and Edge. Internet Explorer is not supported.
+      </p>
 
       <h2 id="advanced-usage">Advanced Usage</h2>
 
@@ -584,7 +550,7 @@ $content</code></pre>
 
       <h3>Q: Is it accessible?</h3>
       <p>
-        A: Absolutely! The TOC is WCAG AA compliant with full keyboard navigation and screen reader support.
+        A: It uses native links, visible focus, <code>aria-current</code>, and reduced-motion handling. No formal WCAG conformance level is claimed.
       </p>
 
       <h3>Q: Can I disable smooth scrolling?</h3>
@@ -594,7 +560,7 @@ $content</code></pre>
 
       <h3>Q: What file sizes are we talking about?</h3>
       <p>
-        A: The JavaScript is ~3.5KB minified, and the CSS is ~2KB minified. Both are very lightweight.
+        A: The JavaScript is about 2.5 KB gzipped; the optional standalone CSS is about 1 KB gzipped.
       </p>
 
       <h2 id="next-steps">Next Steps</h2>

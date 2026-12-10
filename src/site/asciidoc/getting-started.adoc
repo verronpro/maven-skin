@@ -17,7 +17,7 @@ If you don't have Maven installed, download it from https://maven.apache.org/dow
 
 == 5-Minute Quick Start
 
-=== Step 1: Open your pom.xml
+=== Step 1: Open your site.xml
 
 Locate your project's `site.xml` file in your project `src/site` directory.
 
@@ -30,22 +30,23 @@ Inside the `<site>` element, add the skin configuration:
 <skin>
   <groupId>pro.verron</groupId>
   <artifactId>maven-skin</artifactId>
-  <version>1.0</version>
+  <version>1.0.13</version>
 </skin>
 ----
 
-Your pom.xml should now look similar to:
+Your site.xml should now look similar to:
 
 [source,xml]
 ----
 <?xml version="1.0" encoding="UTF-8"?>
 <site xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      name="maven-skin"
+      name="My Project"
       xmlns="http://maven.apache.org/SITE/2.0.0"
       xsi:schemaLocation="http://maven.apache.org/SITE/2.0.0 https://maven.apache.org/xsd/site-2.0.0.xsd">
   <skin>
     <groupId>pro.verron</groupId>
     <artifactId>maven-skin</artifactId>
+    <version>1.0.13</version>
   </skin>
 </site>
 ----
@@ -121,12 +122,13 @@ Create or edit `src/site/site.xml` to customize navigation:
 ----
 <?xml version="1.0" encoding="UTF-8"?>
 <site xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      name="maven-skin"
+      name="My Project"
       xmlns="http://maven.apache.org/SITE/2.0.0"
       xsi:schemaLocation="http://maven.apache.org/SITE/2.0.0 https://maven.apache.org/xsd/site-2.0.0.xsd">
   <skin>
     <groupId>pro.verron</groupId>
     <artifactId>maven-skin</artifactId>
+    <version>1.0.13</version>
   </skin>
 
   <body>
@@ -136,12 +138,12 @@ Create or edit `src/site/site.xml` to customize navigation:
       <item name="GitHub" href="https://github.com/yourname/yourproject"/>
     </menu>
   </body>
-</project>
+</site>
 ----
 
 === 3. Deploy to GitHub Pages
 
-See the link:installation.html#github-pages[Installation Guide] for automatic GitHub Pages deployment.
+See the link:github-pages.html[GitHub Pages guide] for automatic deployment and custom domains.
 
 === 4. Learn More
 
@@ -160,7 +162,7 @@ See the link:installation.html#github-pages[Installation Guide] for automatic Gi
 * Your `pom.xml` syntax is correct
 * The version number is correct
 
-Try running: `mvn help:describe -Dgroupid=pro.verron -Dartifactid=maven-skin`
+Try downloading the artifact directly: `mvn dependency:get -Dartifact=pro.verron:maven-skin:1.0.13`
 
 === "Site looks ugly / no styling"
 
@@ -207,4 +209,4 @@ Now you can:
 * Deploy to GitHub Pages
 * Share your beautiful Maven site with the world
 
-See link:installation.html[Installation Guide] for more advanced setup options like GitHub Pages deployment and custom domains.
+See the link:github-pages.html[GitHub Pages guide] for deployment and custom-domain setup.

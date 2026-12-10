@@ -4,7 +4,7 @@
 
 == Overview
 
-The Table of Contents (TOC) feature for Maven Skin provides automatic generation of an interactive, hierarchical navigation structure for your documentation pages. It scans your content for headings and creates a responsive, accessible TOC that helps readers navigate efficiently.
+The Table of Contents (TOC) feature for Maven Skin generates an interactive, hierarchical navigation block for documentation pages. The skin's sidebar template initializes it automatically on pages with at least two headings; standalone pages can initialize it explicitly. The generator scans the page for headings and builds links to each section.
 
 This feature is especially valuable for:
 
@@ -15,9 +15,8 @@ This feature is especially valuable for:
 - Technical specifications
 - Change logs and release notes
 
-*Current Version:* 1.0.0 +
-*License:* MIT +
-*Status:* Production Ready
+*Included with:* Maven Skin 1.0.13 +
+*License:* MIT
 
 '''''
 
@@ -25,14 +24,14 @@ This feature is especially valuable for:
 
 * link:#features[Features]
 * link:#installation[Installation]
-* link:#quick-start[Quick Start]
+* link:#quick_start[Quick Start]
 * link:#configuration[Configuration]
-* link:#api-reference[API Reference]
+* link:#api_reference[API Reference]
 * link:#customization[Customization]
 * link:#accessibility[Accessibility]
-* link:#browser-support[Browser Support]
+* link:#browser_support[Browser Support]
 * link:#performance[Performance]
-* link:#advanced-usage[Advanced Usage]
+* link:#advanced_usage[Advanced Usage]
 * link:#troubleshooting[Troubleshooting]
 * link:#faq[FAQ]
 
@@ -42,13 +41,13 @@ This feature is especially valuable for:
 
 ==== Core Functionality
 
-* *Automatic Heading Detection*: Scans pages for h2-h6 headings automatically
+* *Heading Detection*: Collects h2-h6 headings from the article
 * *Hierarchical Structure*: Creates nested lists that match heading levels
 * *Dynamic ID Assignment*: Auto-generates IDs for headings without them
 * *Smooth Scrolling*: Animated navigation to sections (with fallback)
 * *Active Section Highlighting*: Current section highlighted during scroll
 * *Responsive Design*: Optimized for desktop, tablet, and mobile
-* *Keyboard Navigation*: Full support for Tab, Enter, and Arrow keys
+* *Keyboard Navigation*: Native link focus with Tab and Enter
 * *Screen Reader Support*: Semantic HTML and ARIA-friendly markup
 
 ==== User Experience
@@ -59,7 +58,6 @@ This feature is especially valuable for:
 * Mobile-friendly navigation
 * Print-friendly layouts
 * Automatic dark mode adaptation
-* High contrast mode support
 * Reduced motion preference respect
 
 ==== Integration
@@ -181,7 +179,7 @@ TOCGenerator.init({
 [width="100%",cols="23%,16%,25%,36%",options="header",]
 |===
 |Option |Type |Default |Description
-|`headingSelector` |string |`'h2, h3, h4, h5, h6'` |CSS selector for headings to include
+|`headingSelector` |string |`'article h2, article h3, article h4, article h5, article h6'` |CSS selector for headings to include
 |`containerSelector` |string |`'.toc-container'` |CSS selector for TOC container
 |`minHeadings` |number |`3` |Minimum headings required to display TOC
 |`smoothScroll` |boolean |`true` |Enable smooth scrolling on link click
@@ -468,16 +466,9 @@ The TOC uses the following CSS classes for styling:
 
 === Accessibility
 
-==== WCAG Compliance
+==== Accessibility Features
 
-The TOC feature meets Web Content Accessibility Guidelines (WCAG) 2.1 Level AA standards:
-
-* ✅ *Perceivable*: Clear visual hierarchy and focus indicators
-* ✅ *Operable*: Full keyboard navigation support
-* ✅ *Understandable*: Semantic HTML and clear link text
-* ✅ *Robust*: Compatible with assistive technologies
-
-==== Features
+The TOC uses a heading and native links, so it follows the browser's normal focus order. The active link receives `aria-current="location"`, and smooth scrolling is disabled when the user prefers reduced motion. These are implementation features, not a claim of a specific WCAG conformance level; run your own audit before making that claim.
 
 ===== Keyboard Navigation
 
@@ -486,23 +477,22 @@ The TOC feature meets Web Content Accessibility Guidelines (WCAG) 2.1 Level AA s
 |Key |Action
 |Tab |Move to next link
 |Shift+Tab |Move to previous link
-|Enter |Activate link (if using keyboard)
-|Space |Scroll to target (if focused)
+|Enter |Activate the focused link
 |===
 
 ===== Screen Reader Support
 
-* Semantic heading hierarchy maintained
-* Links have descriptive text
-* ARIA labels used appropriately
-* Skip links compatible
+* The TOC container has a heading
+* Links use the section heading as their text
+* The active link is marked with `aria-current="location"`
+* The page keeps its native heading hierarchy
 
 ===== Visual Accessibility
 
-* High color contrast ratios (WCAG AA minimum)
-* Clear focus indicators (3px outline)
-* Hover states visually distinct
-* Text resize supported
+* Focus indicators use a visible outline
+* Hover states are distinct from the default state
+* Colours come from the shared theme tokens
+* Text can be resized without a fixed-height container
 
 ===== Motion Accessibility
 
@@ -523,27 +513,7 @@ The TOC feature meets Web Content Accessibility Guidelines (WCAG) 2.1 Level AA s
 
 === Browser Support
 
-[cols=",,,",options="header",]
-|===
-|Browser |Version |Support |Notes
-|Chrome |60+ |✅ Full |Modern features fully supported
-|Firefox |55+ |✅ Full |Modern features fully supported
-|Safari |12+ |✅ Full |Modern features fully supported
-|Edge |15+ |✅ Full |Modern features fully supported
-|IE 11 |- |⚠️ Basic |Limited smooth scroll support
-|===
-
-==== Feature Support by Browser
-
-[cols=",,,,,",options="header",]
-|===
-|Feature |Chrome |Firefox |Safari |Edge |IE 11
-|Smooth Scroll |✅ |✅ |✅ |✅ |❌
-|IntersectionObserver |✅ |✅ |✅ |✅ |❌
-|CSS Grid |✅ |✅ |✅ |✅ |❌
-|Dark Mode |✅ |✅ |✅ |✅ |❌
-|High Contrast |✅ |✅ |✅ |✅ |❌
-|===
+The TOC uses modern JavaScript (`const`, `Set`, `closest`, `matchMedia`, and `requestAnimationFrame`) and is supported by current Chrome, Firefox, Safari, and Edge. Internet Explorer is not supported.
 
 '''''
 
@@ -553,10 +523,10 @@ The TOC feature meets Web Content Accessibility Guidelines (WCAG) 2.1 Level AA s
 
 [cols=",,",options="header",]
 |===
-|File |Minified |Gzipped
-|toc-generator.js |3.5 KB |1.2 KB
-|toc-styles.css |2.0 KB |0.6 KB
-|*Total* |*5.5 KB* |*1.8 KB*
+|File |Raw |Gzipped
+|toc-generator.js |8.5 KB |2.5 KB
+|toc-styles.css |3.6 KB |1.0 KB
+|*Total* |*12.1 KB* |*3.5 KB*
 |===
 
 ==== Optimization Techniques
@@ -571,11 +541,10 @@ The TOC feature meets Web Content Accessibility Guidelines (WCAG) 2.1 Level AA s
 ==== Performance Tips
 
 [arabic]
-. *Limit Heading Levels*: Use `headingSelector: 'h2, h3'` instead of all levels
-. *Set Appropriate minHeadings*: Prevents TOC on pages with few headings
-. *Defer Script Loading*: Use `defer` attribute on script tag
-. *Minify Resources*: Minify in production builds
-. *Cache Aggressively*: Set appropriate cache headers
+. *Limit Heading Levels*: Use `headingSelector: 'article h2, article h3'` instead of all levels
+. *Set an Appropriate minHeadings*: Prevents a TOC on pages with few headings
+. *Defer Script Loading*: Use the `defer` attribute; the skin already does this
+. *Initialize Once*: Avoid calling the generator twice on the same container
 
 '''''
 
@@ -781,35 +750,32 @@ A: Yes! Initialize separately with different selectors.
 ==== Accessibility Questions
 
 *Q: Is it accessible?* +
-A: Yes! WCAG AA compliant with full keyboard support.
+A: It uses native links, visible focus, `aria-current`, and reduced-motion handling. No formal WCAG conformance level is claimed.
 
 *Q: Does it work with screen readers?* +
-A: Yes! Semantic HTML and ARIA-compatible.
+A: The TOC has a heading, descriptive link text, and marks the current link with `aria-current="location"`.
 
 *Q: How do I disable animations for users with motion sensitivity?* +
-A: Automatically respected via `prefers-reduced-motion`.
+A: Smooth scrolling is skipped when `prefers-reduced-motion: reduce` is set.
 
 ==== Browser Questions
 
-*Q: Why doesn’t IE 11 smooth scroll?* +
-A: IE 11 doesn’t support CSS `scroll-behavior: smooth`. It still scrolls, just instantly.
-
 *Q: Does it work on mobile?* +
-A: Yes! Fully responsive and touch-friendly.
+A: Yes. The TOC is a normal list of links and follows the page layout.
 
 *Q: Which browsers should I test?* +
-A: Chrome, Firefox, Safari, Edge (modern versions) are recommended.
+A: Current Chrome, Firefox, Safari, and Edge. Internet Explorer is not supported.
 
 ==== Performance Questions
 
 *Q: Will it slow down my site?* +
-A: No! ~1.8 KB gzipped with minimal overhead.
+A: The generator is about 2.5 KB gzipped; the optional standalone stylesheet is about 1 KB gzipped.
 
 *Q: Should I minify the files?* +
-A: Yes, in production. Use Maven minify plugin.
+A: No build-time minification is required. The skin ships readable assets and relies on HTTP compression.
 
 *Q: Can I lazy-load the script?* +
-A: Yes! Use `defer` or load after DOM ready.
+A: Yes. Use `defer`, as the skin does.
 
 ==== Integration Questions
 
@@ -826,16 +792,13 @@ A: Yes! Works with standard Maven Site setup.
 
 === Version History
 
-==== Version 1.0.0 (Current)
+==== Initial Release
 
-* Initial release
-* Automatic heading detection
+* Heading detection
 * Hierarchical nesting
 * Smooth scrolling and active highlighting
-* Full accessibility support
-* Responsive design
-* Dark mode support
-* Comprehensive documentation
+* Keyboard-accessible links and reduced-motion handling
+* Responsive layout and dark-mode token support
 
 '''''
 
@@ -865,6 +828,6 @@ MIT License - Feel free to use in personal and commercial projects.
 
 '''''
 
-*Last Updated:* 2026-05-14 +
+*Last Updated:* 2026-12-10 +
 *Maintained by:* Verron.pro Team +
 *Repository:* https://github.com/verronpro/maven-skin

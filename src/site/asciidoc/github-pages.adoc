@@ -1,6 +1,5 @@
-== GitHub Pages Deployment
-
 [[github-pages]]
+== GitHub Pages Deployment
 
 Maven Skin includes a ready-to-use GitHub Actions workflow for automatic deployment to GitHub Pages.
 
@@ -34,7 +33,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -44,7 +43,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - run: mvn -B -ntp verify site site:stage -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
+      # `install` is required when the site resolves the skin from the local repository.
+      - run: mvn -B -ntp clean install site site:stage -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
 
       - uses: actions/configure-pages@v6
 
@@ -61,7 +61,7 @@ In your GitHub repository:
 
 1. Go to **Settings** → **Pages**
 2. Under "Build and deployment", select "GitHub Actions"
-3. The workflow will automatically deploy to the `gh-pages` branch
+3. The workflow deploys the generated `target/staging` artifact directly; it does not create a `gh-pages` branch
 
 ==== 3. Test the Workflow
 
@@ -81,17 +81,16 @@ After successful deployment, your site will be available at:
 * Default: `https://<username>.github.io/<repo-name>`
 * With custom domain: `https://maven-skin.verron.pro` (after DNS setup)
 
-=== Custom Domain Setup
-
 [[custom-domain]]
+=== Custom Domain Setup
 
 To use a custom domain like `maven-skin.verron.pro`:
 
 ==== 1. DNS Configuration
 
-Point your domain to GitHub Pages:
+For a subdomain such as `maven-skin.verron.pro`, create a CNAME record pointing to `<username>.github.io`. Use A records only for an apex domain.
 
-**Option A: Using A Records (IPv4)**
+**Option A: Apex domain using A records**
 [source]
 ----
 A       185.199.108.153
@@ -100,10 +99,10 @@ A       185.199.110.153
 A       185.199.111.153
 ----
 
-**Option B: Using ALIAS/ANAME Record (recommended)**
+**Option B: Subdomain using CNAME (recommended for `maven-skin.verron.pro`)**
 [source]
 ----
-ALIAS/ANAME  yourusername.github.io
+CNAME  yourusername.github.io
 ----
 
 ==== 2. GitHub Pages Settings
@@ -113,7 +112,7 @@ In your GitHub repository:
 1. Go to **Settings** → **Pages**
 2. Under "Custom domain", enter your domain: `maven-skin.verron.pro`
 3. Check "Enforce HTTPS" (recommended)
-4. GitHub will automatically create a `CNAME` file in your repository
+4. With the GitHub Actions workflow, the custom domain is stored in Pages settings. A `CNAME` file is not required; if you publish one anyway, place it in `src/site/resources/CNAME`.
 
 ==== 3. Verify DNS
 
@@ -161,7 +160,7 @@ mvn clean site
 Solutions:
 1. Wait 2-3 minutes for deployment
 2. Check **Actions** tab for workflow status
-3. Verify custom domain CNAME file exists
+3. Verify the custom domain in **Settings** → **Pages**
 4. Clear browser cache
 5. Try incognito/private browser window
 

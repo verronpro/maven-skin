@@ -19,11 +19,12 @@ This skin is used across all Verron.pro projects to ensure a consistent and prof
 == Key Features
 
 * **Modern Design**: Clean, tech-blog aesthetic with high readability.
-* **Dark/Light Mode**: Automatic theme switching based on system settings.
+* **Dark/Light Mode**: System-aware theme switching with a persisted manual toggle.
 * **Fully Responsive**: Optimized for all devices, from desktop to mobile.
 * **AsciiDoc First**: Enhanced styling for AsciiDoc elements, source blocks, and admonitions.
-* **Automated TOC**: An easy-to-use table of contents generation.
+* **Table of Contents**: Opt-in TOC generation through the skin's macros.
 * **SEO Ready**: Optimized structure for search engines.
+* **Privacy-aware Analytics**: Optional GA4 and Ahrefs load only after consent.
 
 == Quick Start
 
@@ -34,7 +35,7 @@ To use this skin in your Maven project, add it to your `src/site/site.xml`:
 <skin>
   <groupId>pro.verron</groupId>
   <artifactId>maven-skin</artifactId>
-  <version>1.0.9</version>
+  <version>1.0.13</version>
 </skin>
 ----
 
@@ -45,7 +46,7 @@ To use this skin in your Maven project, add it to your `src/site/site.xml`:
 <dependency>
     <groupId>pro.verron</groupId>
     <artifactId>maven-skin</artifactId>
-    <version>${project.version}</version>
+    <version>1.0.13</version>
 </dependency>
 ----
 

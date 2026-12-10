@@ -96,7 +96,7 @@ public class Hello {
 
 == See Also
 
-* link:other-page.html[Other Page]
+* link:getting-started.html[Getting Started]
 * https://example.com[External Link]
 -----
 
@@ -141,7 +141,7 @@ public class Hello {
 
 ===== See Also
 
-* link:other-page.html[Other Page]
+* link:getting-started.html[Getting Started]
 * https://example.com[External Link]
 
 === Tables
@@ -298,11 +298,11 @@ mvn clean install
 
 See link:getting-started.html[Getting Started Guide].
 
-Or link:installation.html#custom-domain[Custom Domain Setup].
+Or link:github-pages.html#custom-domain[Custom Domain Setup].
 
 External: https://example.com[Example Website]
 
-Relative: xref:../other-page.adoc[Other Page]
+Relative: xref:getting-started.adoc[Getting Started]
 ----
 
 Renders as:
@@ -311,11 +311,11 @@ Renders as:
 
 See link:getting-started.html[Getting Started Guide].
 
-Or link:installation.html#custom-domain[Custom Domain Setup].
+Or link:github-pages.html#custom-domain[Custom Domain Setup].
 
 External: https://example.com[Example Website]
 
-Relative: xref:../other-page.adoc[Other Page]
+Relative: xref:getting-started.adoc[Getting Started]
 
 === Admonitions (Notes, Warnings, Tips)
 

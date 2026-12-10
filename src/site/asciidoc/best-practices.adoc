@@ -25,7 +25,7 @@ Maven Skin is responsive. When writing documentation:
 * Use shorter paragraphs
 * Use descriptive headers (helps screen readers)
 * Avoid very wide code lines
-* Use tables sparingly (stack on mobile)
+* Keep tables narrow; they scroll horizontally on small screens
 * Test locally with `mvn site` and check mobile rendering
 
 == Dark Mode Considerations
@@ -48,7 +48,7 @@ Example: Instead of "Click the *red* button", use "Click the *Send* button".
 * Use descriptive image names
 * Organize CSS and JavaScript efficiently
 * Minimize external dependencies
-* Use `<placeholder>` for large code examples
+* Split long code examples into focused excerpts
 * Link to large resources instead of embedding
 
 == Versioning
@@ -112,14 +112,9 @@ git push origin main
 
 == Tips & Tricks
 
-=== Automatic TOC
+=== Table of Contents
 
-Add to top of your document:
-[source,asciidoc]
-----
-:toc:
-:toclevels: 3
-----
+The skin adds a sidebar TOC to pages with at least two headings. No `:toc:` attribute is required. To change the heading selector or minimum, call `#setupTableOfContents()` with a configuration map in a custom site template. See the link:toc.html[TOC reference] for the available options.
 
 === Code Block Callouts
 

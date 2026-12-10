@@ -54,16 +54,16 @@ Create `src/site/site.xml` to configure your site's navigation:
 [source,xml]
 ----
 <?xml version="1.0" encoding="UTF-8"?>
-<project name="My Project" xmlns="http://maven.apache.org/DECORATION/1.8.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/DECORATION/1.8.0
-         http://maven.apache.org/xsd/decoration-1.8.0.xsd">
+<site xmlns="http://maven.apache.org/SITE/2.0.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://maven.apache.org/SITE/2.0.0
+      https://maven.apache.org/xsd/site-2.0.0.xsd">
 
   <!-- Add the Maven Skin here -->
   <skin>
     <groupId>pro.verron</groupId>
     <artifactId>maven-skin</artifactId>
-    <version>1.0</version>
+    <version>1.0.13</version>
   </skin>
 
   <body>
@@ -79,7 +79,7 @@ Create `src/site/site.xml` to configure your site's navigation:
       <item name="Issues" href="https://github.com/yourname/yourproject/issues"/>
     </menu>
   </body>
-</project>
+</site>
 ----
 
 === Maven Site Plugin Configuration
@@ -105,7 +105,7 @@ Add this to your `pom.xml` `<build><plugins>` section:
     <dependency>
       <groupId>org.apache.maven.reporting</groupId>
       <artifactId>maven-reporting-exec</artifactId>
-      <version>2.0.0</version>
+      <version>2.0.1</version>
     </dependency>
     <dependency>
       <groupId>org.asciidoctor</groupId>
@@ -154,18 +154,14 @@ Or open `target/site/index.html` manually in your browser.
 
 === Browser Caching
 
-The generated site uses modern caching strategies:
-
-* CSS and JavaScript files are minified
-* Static assets have long cache headers
-* No external dependencies for core functionality
+The skin ships plain CSS and JavaScript files. Cache headers depend on your hosting provider, so after an upgrade, redeploy the site and clear the browser cache if the old styling persists.
 
 === Response Size
 
 Maven Skin is lightweight:
 
-* Minimal CSS (~20KB gzipped)
-* Minimal JavaScript (~10KB gzipped)
+* CSS under 5 KB gzipped
+* JavaScript under 10 KB gzipped
 * No heavy frameworks or dependencies
 
 == Updates and Maintenance
@@ -179,7 +175,7 @@ To update to a newer version:
 <skin>
   <groupId>pro.verron</groupId>
   <artifactId>maven-skin</artifactId>
-  <version>1.1</version>  <!-- Update version number -->
+  <version>1.0.13</version>  <!-- Replace with the release you want -->
 </skin>
 ----
 
