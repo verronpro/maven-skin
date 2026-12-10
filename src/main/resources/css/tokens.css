@@ -9,6 +9,9 @@
     --cc-accent: rgba(0, 120, 0);
     --cc-primary-05: rgba(0, 120, 0, .05);
     --cc-primary-10: rgba(0, 120, 0, .10);
+    /* Text-safe brand green: --cc-primary only reaches 4.06:1 on a primary-10
+     * tint, below the 4.5:1 floor for small text. */
+    --cc-primary-text: rgb(0 90 0);
 
     /* Solarized Light inspired base */
     --cc-bg: rgb(253 246 227);
@@ -28,27 +31,31 @@
     --code-fg: rgb(7 54 66);
     --code-border: var(--cc-border);
 
-    /* Syntax highlighting (JXR in the skin, Rouge on the blog) */
-    --hl-comment: rgb(147 161 161);
-    --hl-keyword: rgb(133 153 0);
+    /* Syntax highlighting (JXR in the skin, Rouge on the blog).
+     * Solarized's light accents sit between 2.2:1 and 3.8:1 on --cc-surface,
+     * below the 4.5:1 WCAG AA floor for body-size code text, so each hue is
+     * darkened until it clears 4.5:1 while keeping the Solarized character. */
+    --hl-comment: rgb(84 102 102);
+    --hl-keyword: rgb(92 107 0);
     --hl-name: var(--code-fg);
-    --hl-const: rgb(181 137 0);
-    --hl-attr: rgb(38 139 210);
-    --hl-entity: rgb(203 75 22);
-    --hl-error: rgb(220 50 47);
-    --hl-num: rgb(211 54 130);
-    --hl-str: rgb(42 161 152);
-    --hl-op: rgb(108 113 196);
+    --hl-const: rgb(128 95 0);
+    --hl-attr: rgb(24 102 164);
+    --hl-entity: rgb(158 54 10);
+    --hl-error: rgb(190 30 27);
+    --hl-num: rgb(172 29 98);
+    --hl-str: rgb(10 112 105);
+    --hl-op: rgb(78 83 168);
     --hl-diff-del-bg: rgba(239, 68, 68, .18);
     --hl-diff-ins-bg: rgba(34, 197, 94, .18);
     --hl-diff-del-x: rgba(239, 68, 68, .30);
     --hl-diff-ins-x: rgba(34, 197, 94, .30);
 
-    /* Status colours for Maven reports (surefire, jacoco, …) */
-    --st-success: rgb(42 161 152);
-    --st-failure: rgb(220 50 47);
-    --st-warning: rgb(181 137 0);
-    --st-skipped: rgb(147 161 161);
+    /* Status colours for Maven reports (surefire, jacoco, …) — same 4.5:1
+     * correction as the highlight tokens above. */
+    --st-success: rgb(10 112 105);
+    --st-failure: rgb(190 30 27);
+    --st-warning: rgb(128 95 0);
+    --st-skipped: rgb(84 102 102);
 
     /* Table surfaces used by the Maven skin */
     --cc-table-header-bg: rgba(17, 24, 39, .06);
@@ -63,6 +70,7 @@
         --cc-accent: rgba(0, 209, 0);
         --cc-primary-05: rgba(0, 209, 0, .05);
         --cc-primary-10: rgba(0, 209, 0, .10);
+        --cc-primary-text: rgba(0, 209, 0);
 
         --cc-text: rgb(230 230 230);
         --cc-muted: rgb(163 163 163);
@@ -75,6 +83,7 @@
         --code-fg: rgb(232 232 232);
         --code-border: var(--cc-border);
 
+        --hl-comment: rgb(147 161 161);
         --hl-keyword: rgb(163 196 0);
         --hl-const: rgb(224 179 75);
         --hl-attr: rgb(78 164 224);
@@ -103,6 +112,7 @@
     --cc-accent: rgba(0, 209, 0);
     --cc-primary-05: rgba(0, 209, 0, .05);
     --cc-primary-10: rgba(0, 209, 0, .10);
+    --cc-primary-text: rgba(0, 209, 0);
 
     --cc-text: rgb(230 230 230);
     --cc-muted: rgb(163 163 163);
@@ -115,6 +125,7 @@
     --code-fg: rgb(232 232 232);
     --code-border: var(--cc-border);
 
+    --hl-comment: rgb(147 161 161);
     --hl-keyword: rgb(163 196 0);
     --hl-const: rgb(224 179 75);
     --hl-attr: rgb(78 164 224);

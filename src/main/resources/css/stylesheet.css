@@ -486,6 +486,44 @@ pre.source {
     color: var(--hl-const);
 }
 
+/* AsciiDoc source blocks: the Maven site plugin runs Asciidoctor's CodeRay
+ * highlighter in `style` mode, which emits inline `style="color:#nnn"` on
+ * every token. Inline styles beat our selectors, so the palette can only
+ * follow the theme tokens through !important overrides. CodeRay's defaults
+ * are Solarized accents (2.4:1–3.8:1 on the light surface) and near-invisible
+ * greens on the dark surface, hence the remap below. */
+pre.prettyprint code span[style*="color:#777" i] {
+    color: var(--hl-comment) !important;
+}
+
+pre.prettyprint code span[style*="color:#080" i] {
+    color: var(--hl-keyword) !important;
+}
+
+pre.prettyprint code span[style*="color:#070" i] {
+    color: var(--hl-attr) !important;
+}
+
+pre.prettyprint code span[style*="color:#0a8" i] {
+    color: var(--hl-str) !important;
+}
+
+pre.prettyprint code span[style*="color:#710" i] {
+    color: var(--hl-const) !important;
+}
+
+pre.prettyprint code span[style*="color:#099" i] {
+    color: var(--hl-num) !important;
+}
+
+pre.prettyprint code span[style*="color:#b44" i] {
+    color: var(--hl-entity) !important;
+}
+
+pre.prettyprint code span[style*="color:#d20" i] {
+    color: var(--hl-error) !important;
+}
+
 /* 10. DIAGRAMS */
 .diagram-grid {
     display: grid;
