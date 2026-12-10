@@ -154,6 +154,55 @@
         </nav>
         #end
     #end
+    #ecosystemMenu()
+#end
+
+## Shared ecosystem links, identical on every Verron.pro docs site.
+#macro ( ecosystemMenu )
+<nav class="card sidebar-menu" aria-label="Ecosystem">
+    <h3>Ecosystem</h3>
+    <ul class="sidebar-nav">
+        <li><a class="externalLink" href="https://office-stamper.verron.pro">Office-stamper</a></li>
+        <li><a class="externalLink" href="https://asciidoc.verron.pro">AsciiDoc Tools</a></li>
+        <li><a class="externalLink" href="https://imageio.verron.pro">ImageIO Tools</a></li>
+        <li><a class="externalLink" href="https://maven-skin.verron.pro">Maven Skin</a></li>
+        <li><a class="externalLink" href="https://verron.pro/projects.html">All projects</a></li>
+    </ul>
+</nav>
+#end
+
+## Optional per-submodule search. Enable with <custom><search><enabled>true.
+## search.json (blog-style [{title,url,description}]) is used when present;
+## otherwise search.js builds the index from this site's sitemap.xml.
+#macro ( searchEnabled )
+    #set( $searchEl = $decoration.custom.getChild( 'search' ) )
+    #set( $showSearch = false )
+    #if( $searchEl )
+        #set( $searchFlag = $searchEl.getChild( 'enabled' ) )
+        #if( !$searchFlag || $searchFlag.getValue() != "false" )
+            #set( $showSearch = true )
+        #end
+    #end
+#end
+
+#macro ( searchCard )
+    #searchEnabled()
+    #if( $showSearch )
+<nav class="card sidebar-menu search-card" aria-label="Documentation search">
+    <h3><label for="docs-search">Search docs</label></h3>
+    <input type="search" id="docs-search" autocomplete="off"
+           placeholder="Search this site..."
+           aria-controls="docs-search-results"/>
+    <ul class="search-results" id="docs-search-results" aria-live="polite"></ul>
+</nav>
+    #end
+#end
+
+#macro ( searchScripts )
+    #searchEnabled()
+    #if( $showSearch )
+    <script defer src="$relativePath/js/search.js"></script>
+    #end
 #end
 
 ## "Last published / version" sidebar card — driven by site.xml's <publishDate/> and <version/>.
@@ -284,62 +333,190 @@
     #end
 #end
 
-## Diagram rendering scripts — Mermaid + Pako (for Kroki). Disable via
-## <custom><diagrams><enabled>false</enabled></diagrams></custom> in site.xml.
-## URLs can be overridden with <mermaidUrl>, <pakoUrl> children of <diagrams>.
+## Diagram rendering scripts — Mermaid + Pako (for Kroki).
+## Loaded only when the page contains a diagram marker, or when forced with
+## <custom><diagrams><enabled>true</enabled></custom> in site.xml.
+## CDN URLs and SRI hashes are pinned. Overriding a URL clears its hash;
+## supply <mermaidIntegrity>/<pakoIntegrity> with the replacement URL.
+## Kroki base URL: <custom><diagrams><krokiUrl>https://...</krokiUrl>
 #macro ( diagramScripts )
-    #set ( $diagramsEnabled = true )
-    #set ( $diagramsEl = $decoration.custom.getChild( 'diagrams' ) )
-    #set ( $mermaidUrl =
-        "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js" )
-    #set ( $pakoUrl =
-        "https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js" )
-    #if ( $diagramsEl )
-        #set ( $enabledEl = $diagramsEl.getChild( 'enabled' ) )
-        #if ( $enabledEl && $enabledEl.getValue() == "false" )
-            #set ( $diagramsEnabled = false )
+    #set( $diagramsEl = $decoration.custom.getChild( 'diagrams' ) )
+    #set( $diagramsEnabled = false )
+    #if( $diagramsEl )
+        #set( $enabledEl = $diagramsEl.getChild( 'enabled' ) )
+        #if( $enabledEl && $enabledEl.getValue() == "true" )
+            #set( $diagramsEnabled = true )
         #end
-        #set ( $mUrl = $diagramsEl.getChild( 'mermaidUrl' ) )
-        #if ( $mUrl ) #set ( $mermaidUrl = $mUrl.getValue() ) #end
-        #set ( $pUrl = $diagramsEl.getChild( 'pakoUrl' ) )
-        #if ( $pUrl ) #set ( $pakoUrl = $pUrl.getValue() ) #end
+    #end
+    #if( !$diagramsEnabled && $bodyContent )
+        #set( $hasDiagram = false )
+        #if( $bodyContent.contains( "language-mermaid" ) ||
+             $bodyContent.contains( "language-plantuml" ) ||
+             $bodyContent.contains( "language-kroki" ) ||
+             $bodyContent.contains( "data-diagram-type" ) )
+            #set( $hasDiagram = true )
+        #end
+        #if ( $hasDiagram ) #set( $diagramsEnabled = true ) #end
+    #end
+    #if ( $diagramsEl )
+        #set( $disabledEl = $diagramsEl.getChild( 'enabled' ) )
+        #if ( $disabledEl && $disabledEl.getValue() == "false" )
+            #set( $diagramsEnabled = false )
+        #end
     #end
     #if ( $diagramsEnabled )
-    <script defer src="$mermaidUrl"></script>
-    <script defer src="$pakoUrl"></script>
+        #set( $mermaidUrl =
+            "https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.5/mermaid.min.js" )
+        #set( $mermaidSri =
+            "sha512-7SJzy4WB61SRKbh/u+T/CKHGhHOKLNq7fE70no9WP5xt7xvRlBzBcNtaa8AB2Uw0Ru6uthVcBbJksHMPIQ40wQ==" )
+        #set( $pakoUrl =
+            "https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js" )
+        #set( $pakoSri =
+            "sha512-g2TeAWw5GPnX7z0Kn8nFbYfeHcvAu/tx6d6mrLe/90mkCxO+RcptyYpksUz35EO337F83bZwcmUyHiHamspkfg==" )
+        #set( $krokiUrl = "https://kroki.io/" )
+        #if ( $diagramsEl )
+            #set( $mUrl = $diagramsEl.getChild( 'mermaidUrl' ) )
+            #if ( $mUrl ) #set( $mermaidUrl = $mUrl.getValue() ) #end
+            #set( $mSri = $diagramsEl.getChild( 'mermaidIntegrity' ) )
+            #if ( $mSri )
+                #set( $mermaidSri = $mSri.getValue() )
+            #elseif ( $mUrl )
+                #set( $mermaidSri = "" )
+            #end
+            #set( $pUrl = $diagramsEl.getChild( 'pakoUrl' ) )
+            #if ( $pUrl ) #set( $pakoUrl = $pUrl.getValue() ) #end
+            #set( $pSri = $diagramsEl.getChild( 'pakoIntegrity' ) )
+            #if ( $pSri )
+                #set( $pakoSri = $pSri.getValue() )
+            #elseif ( $pUrl )
+                #set( $pakoSri = "" )
+            #end
+            #set( $kUrl = $diagramsEl.getChild( 'krokiUrl' ) )
+            #if ( $kUrl ) #set( $krokiUrl = $kUrl.getValue() ) #end
+        #end
+        #if ( !$krokiUrl.endsWith( "/" ) ) #set( $krokiUrl = $krokiUrl + "/" ) #end
+    <script>window.krokiBaseUrl = "$esc.xml($krokiUrl)";</script>
+    <script defer src="$mermaidUrl"
+            integrity="$mermaidSri" crossorigin="anonymous"></script>
+    <script defer src="$pakoUrl"
+            integrity="$pakoSri" crossorigin="anonymous"></script>
     <script defer src="$relativePath/js/diagrams.js"></script>
     #end
 #end
 
-## Open Graph and Twitter Card tags
+## Open Graph, Twitter Card and structured data.
+## Per-page overrides: <body><head> in site.xml can #set( $pageDescription ) and
+## #set( $ogImage ) before this macro runs; <custom><social><image> works site-wide.
 #macro ( openGraph )
+    #set( $socialEl = $decoration.custom.getChild( 'social' ) )
+    #if ( $socialEl )
+        #set( $socialImageEl = $socialEl.getChild( 'image' ) )
+        #if ( $socialImageEl && !$ogImage )
+            #set( $ogImage = $socialImageEl.getValue() )
+        #end
+        #set( $socialDescriptionEl = $socialEl.getChild( 'description' ) )
+        #if ( $socialDescriptionEl && !$pageDescription )
+            #set( $pageDescription = $socialDescriptionEl.getValue() )
+        #end
+    #end
+    #if ( !$pageDescription ) #set( $pageDescription = $cleanDesc ) #end
+    #if ( !$ogImage )
+        #set( $logoEl = $decoration.custom.getChild( 'logo' ) )
+        #if( $logoEl )
+            #set( $ogImage = $logoEl.getValue() )
+            #if( !$decoration.isLink( $ogImage ) && $project.url )
+                #set( $ogImage = $project.url + "/" + $ogImage )
+            #end
+        #elseif ( $project.url )
+            #set( $ogImage = $project.url + "/images/logos/maven-feather.png" )
+        #end
+    #end
+
+    #set( $canonicalFile = $alignedFileName )
+    #if ( $canonicalFile && $canonicalFile.endsWith( "index.html" ) )
+        #set( $canonicalFile = $canonicalFile.substring(
+            0, $canonicalFile.length() - 10 ) )
+    #end
+    #set( $canonicalUrl = $project.url + "/" + $canonicalFile )
+    #if ( !$canonicalFile ) #set( $canonicalUrl = $project.url + "/" ) #end
+
+<meta name="theme-color" content="#007800"/>
+<meta property="og:locale" content="en_US"/>
+    #if ( $project.url )
+<link rel="sitemap" type="application/xml"
+      href="$esc.xml($project.url)/sitemap.xml"/>
+    #end
     #if ( $project.name )
-    <meta property="og:site_name" content="$esc.xml($project.name)"/>
+<meta property="og:site_name" content="$esc.xml($project.name)"/>
     #end
 <meta property="og:title" content="$esc.xml($title)"/>
 <meta property="og:type" content="website"/>
-    #if ( $cleanDesc )
-    <meta property="og:description" content="$esc.xml($cleanDesc)"/>
-    #elseif ( $project.description )
-        #set( $cleanDesc = $project.description.replaceAll(
-            '[\r\n]+', ' ').trim() )
-    <meta property="og:description" content="$esc.xml($cleanDesc)"/>
+    #if ( $pageDescription )
+<meta property="og:description" content="$esc.xml($pageDescription)"/>
     #end
     #if ( $project.url )
-    <meta property="og:url" content="$esc.xml($project.url)/$esc.xml($alignedFileName)"/>
-    <link rel="canonical" href="$esc.xml($project.url)/$esc.xml($alignedFileName)"/>
+<meta property="og:url" content="$esc.xml($canonicalUrl)"/>
+<link rel="canonical" href="$esc.xml($canonicalUrl)"/>
     #end
-    #set( $logoEl = $decoration.custom.getChild( 'logo' ) )
-    #if( $logoEl )
-        #set( $logoSrc = $logoEl.getValue() )
-        #if( !$decoration.isLink( $logoSrc ) && $project.url )
-            #set( $logoSrc = $project.url + "/" + $logoSrc )
-        #end
-    <meta property="og:image" content="$esc.xml($logoSrc)"/>
+    #if ( $ogImage )
+<meta property="og:image" content="$esc.xml($ogImage)"/>
     #end
-<meta name="twitter:card" content="summary"/>
+<meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="$esc.xml($title)"/>
-    #if ( $cleanDesc )
-    <meta name="twitter:description" content="$esc.xml($cleanDesc)"/>
+    #if ( $pageDescription )
+<meta name="twitter:description" content="$esc.xml($pageDescription)"/>
+    #end
+    #if ( $ogImage )
+<meta name="twitter:image" content="$esc.xml($ogImage)"/>
+    #end
+<meta name="twitter:site" content="@j_verron"/>
+
+## Structured data: WebSite on every page, TechArticle on document pages.
+## Entities are XML-escaped so the script stays valid JSON for all title text.
+#set( $jsonTitle = $esc.xml($title).replace( '"', '&quot;' ) )
+#set( $jsonName = $esc.xml($project.name).replace( '"', '&quot;' ) )
+#set( $jsonDesc = $esc.xml($pageDescription).replace( '"', '&quot;' ) )
+#set( $jsonImage = $esc.xml($ogImage).replace( '"', '&quot;' ) )
+#set( $jsonSite = $esc.xml($project.url).replace( '"', '&quot;' ) )
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "$jsonName",
+  "url": "$jsonSite",
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Verron.pro",
+    "url": "https://verron.pro"
+  }
+}
+</script>
+    #if ( $canonicalFile )
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "$jsonTitle",
+  "description": "$jsonDesc",
+  "image": "$jsonImage",
+  "url": "$jsonSite/$esc.xml($canonicalFile)",
+  "author": {
+    "@type": "Person",
+    "name": "Joseph Verron",
+    "url": "https://verron.pro"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Verron.pro",
+    "url": "https://verron.pro"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "$jsonName",
+    "url": "$jsonSite"
+  }
+}
+</script>
     #end
 #end

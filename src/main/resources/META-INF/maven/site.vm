@@ -22,10 +22,11 @@
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>$esc.xml($title)</title>
+    #set( $pageDescription = "" )
     #if( $project.description )
         #set( $cleanDesc = $project.description.replaceAll(
             '[\r\n]+', ' ').trim() )
-        <meta name="description" content="$esc.xml($cleanDesc)"/>
+        #set( $pageDescription = $cleanDesc )
     #end
     <link rel="stylesheet" href="$relativePath/css/stylesheet.css"
           type="text/css" media="all"/>
@@ -43,10 +44,16 @@
         $render.eval( $decoration.body.head )
     #end
     $!headContent
+    ## $pageDescription / $ogImage may be #set by the head hook above.
+    #if( $pageDescription && $pageDescription != "" )
+        <meta name="description" content="$esc.xml($pageDescription)"/>
+    #end
     #googleAnalytics()
     #ahrefsAnalytics()
     #diagramScripts()
     <script defer src="$relativePath/js/toc-generator.js"></script>
+    <script defer src="$relativePath/js/code-copy.js"></script>
+    #searchScripts()
     #openGraph()
 </head>
 <body class="layout-doc">
@@ -170,6 +177,7 @@ Z"/>
             </nav>
             #mainMenu( $decoration.body.menus )
             #publishVersionCard()
+            #searchCard()
         </aside>
     </div>
 </main>
@@ -212,6 +220,7 @@ Z"/>
             document.documentElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
             themeToggle.setAttribute('aria-pressed', String(newTheme === 'dark'));
+            document.dispatchEvent(new CustomEvent('themechange', {detail: {theme: newTheme}}));
         });
     }
 </script>

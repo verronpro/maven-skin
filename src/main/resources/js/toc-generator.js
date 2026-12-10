@@ -50,13 +50,28 @@
     },
 
     /**
+     * Turn heading text into a readable, stable id slug.
+     */
+    slugify: function(text) {
+      return text.toLowerCase().trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+    },
+
+    /**
      * Extract headings from the document
      */
     extractHeadings: function() {
       const headings = [];
       const elements = document.querySelectorAll(this.config.headingSelector);
+      const usedIds = new Set();
+      document.querySelectorAll('[id]').forEach((element) => {
+        if (element.id) usedIds.add(element.id);
+      });
 
-      elements.forEach((element, index) => {
+      elements.forEach((element) => {
         // Skip if heading has no text content
         if (!element.textContent.trim()) {
           return;
@@ -68,8 +83,15 @@
         }
 
         const existingAnchor = element.querySelector('a[id]');
-        const id = element.id || (existingAnchor && existingAnchor.id) || `heading-${index}`;
-        if (!element.id && !existingAnchor) {
+        let id = element.id || (existingAnchor && existingAnchor.id);
+        if (!id) {
+          const base = this.slugify(element.textContent) || 'section';
+          id = base;
+          let suffix = 2;
+          while (usedIds.has(id)) {
+            id = base + '-' + suffix++;
+          }
+          usedIds.add(id);
           element.id = id;
         }
 

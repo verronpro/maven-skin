@@ -767,7 +767,7 @@ A: Yes: `TOCGenerator.init({ smoothScroll: false })`
 ==== Functionality Questions
 
 *Q: What if a heading has no ID?* +
-A: IDs are auto-generated (e.g., `heading-0`, `heading-1`).
+A: Existing IDs and AsciiDoc anchors are reused. Otherwise the generator derives a readable slug from the heading text (e.g., `Quick Start` → `quick-start`), adding `-2`, `-3`, … if that slug is already used.
 
 *Q: Can I exclude specific headings?* +
 A: Use `:not()` selector: `headingSelector: 'h2:not(.skip)'`

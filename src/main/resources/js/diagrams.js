@@ -46,6 +46,11 @@
             .replace(/=+$/, '');
     }
 
+    function krokiBaseUrl() {
+        const base = window.krokiBaseUrl || 'https://kroki.io/';
+        return base.endsWith('/') ? base : base + '/';
+    }
+
     function renderKroki(container) {
         if (!container) return;
         const type = container.dataset.diagramType;
@@ -60,7 +65,7 @@
             const img = document.createElement('img');
             img.loading = 'lazy';
             img.alt = (container.getAttribute('aria-label') || 'Diagram') + ' (rendered)';
-            img.src = 'https://kroki.io/' + type + '/svg/' + encoded;
+            img.src = krokiBaseUrl() + type + '/svg/' + encoded;
             target = container.querySelector('.diagram-render');
             if (target) {
                 target.innerHTML = '';
@@ -77,19 +82,40 @@
         }
     }
 
+    function initializeMermaid() {
+        if (!window.mermaid) return;
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        window.mermaid.initialize({startOnLoad: false, theme: dark ? 'dark' : 'default'});
+    }
+
+    function runMermaid() {
+        if (!window.mermaid) return;
+        window.mermaid.run({querySelector: '.diagram-render .mermaid'});
+    }
+
     function renderMermaid(container) {
         const codeEl = container.querySelector('.diagram-source code');
         if (!codeEl || !window.mermaid) return;
         const slot = document.createElement('div');
         slot.className = 'mermaid';
+        slot.dataset.diagramSource = codeEl.textContent;
         slot.textContent = codeEl.textContent;
         const target = container.querySelector('.diagram-render');
         if (target) {
             target.innerHTML = '';
             target.appendChild(slot);
-            window.mermaid.run({querySelector: '.diagram-render .mermaid'});
+            runMermaid();
         }
     }
+
+    document.addEventListener('themechange', function () {
+        initializeMermaid();
+        document.querySelectorAll('.diagram-render .mermaid').forEach(function (slot) {
+            if (slot.dataset.diagramSource) slot.textContent = slot.dataset.diagramSource;
+            slot.removeAttribute('data-processed');
+        });
+        runMermaid();
+    });
 
     function createZoomOverlay(contentEl) {
         const overlay = document.createElement('div');
@@ -107,9 +133,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        if (window.mermaid) {
-            window.mermaid.initialize({startOnLoad: false, theme: 'default'});
-        }
+        initializeMermaid();
 
         document.querySelectorAll('.diagram[data-diagram-type]').forEach(function (container) {
             const type = container.dataset.diagramType;

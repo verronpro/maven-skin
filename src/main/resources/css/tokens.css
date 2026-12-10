@@ -1,0 +1,138 @@
+/* Shared design tokens — single source of truth for the Maven skin and the
+ * Jekyll blog. The blog unpacks this file into assets/css/generated/ via its
+ * Maven build, then @imports it from assets/css/stylesheet.css.
+ */
+
+:root {
+    /* CRT green brand & theme tokens */
+    --cc-primary: rgba(0, 120, 0);
+    --cc-accent: rgba(0, 120, 0);
+    --cc-primary-05: rgba(0, 120, 0, .05);
+    --cc-primary-10: rgba(0, 120, 0, .10);
+
+    /* Solarized Light inspired base */
+    --cc-bg: rgb(253 246 227);
+    --cc-surface: rgb(238 232 213);
+    --cc-text: rgb(7 54 66);
+    --cc-muted: rgb(101 123 131);
+    --cc-border: rgb(147 161 161);
+    --cc-blockquote-bg: var(--cc-primary-05);
+
+    /* Blog-only surfaces (kept here so both sites share one token set) */
+    --cc-tbl-header-bg: rgba(255, 255, 255, .04);
+    --cc-tbl-even-bg: rgba(255, 255, 255, .02);
+    --cc-diagram-bg: rgba(0, 0, 0, .75);
+
+    /* Code blocks */
+    --code-bg: var(--cc-surface);
+    --code-fg: rgb(7 54 66);
+    --code-border: var(--cc-border);
+
+    /* Syntax highlighting (JXR in the skin, Rouge on the blog) */
+    --hl-comment: rgb(147 161 161);
+    --hl-keyword: rgb(133 153 0);
+    --hl-name: var(--code-fg);
+    --hl-const: rgb(181 137 0);
+    --hl-attr: rgb(38 139 210);
+    --hl-entity: rgb(203 75 22);
+    --hl-error: rgb(220 50 47);
+    --hl-num: rgb(211 54 130);
+    --hl-str: rgb(42 161 152);
+    --hl-op: rgb(108 113 196);
+    --hl-diff-del-bg: rgba(239, 68, 68, .18);
+    --hl-diff-ins-bg: rgba(34, 197, 94, .18);
+    --hl-diff-del-x: rgba(239, 68, 68, .30);
+    --hl-diff-ins-x: rgba(34, 197, 94, .30);
+
+    /* Status colours for Maven reports (surefire, jacoco, …) */
+    --st-success: rgb(42 161 152);
+    --st-failure: rgb(220 50 47);
+    --st-warning: rgb(181 137 0);
+    --st-skipped: rgb(147 161 161);
+
+    /* Table surfaces used by the Maven skin */
+    --cc-table-header-bg: rgba(17, 24, 39, .06);
+    --cc-table-stripe-bg: rgba(17, 24, 39, .03);
+}
+
+/* These two dark blocks mirror each other: the media query covers a no-JS
+ * visit and a live OS change; the attribute block covers the explicit toggle. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        --cc-primary: rgba(0, 209, 0);
+        --cc-accent: rgba(0, 209, 0);
+        --cc-primary-05: rgba(0, 209, 0, .05);
+        --cc-primary-10: rgba(0, 209, 0, .10);
+
+        --cc-text: rgb(230 230 230);
+        --cc-muted: rgb(163 163 163);
+        --cc-bg: rgb(18 18 18);
+        --cc-surface: rgb(28 28 28);
+        --cc-border: rgb(42 42 42);
+        --cc-blockquote-bg: var(--cc-primary-10);
+
+        --code-bg: rgb(20 20 20);
+        --code-fg: rgb(232 232 232);
+        --code-border: var(--cc-border);
+
+        --hl-keyword: rgb(163 196 0);
+        --hl-const: rgb(224 179 75);
+        --hl-attr: rgb(78 164 224);
+        --hl-entity: rgb(240 121 43);
+        --hl-error: rgb(239 68 68);
+        --hl-num: rgb(244 114 182);
+        --hl-str: rgb(51 209 182);
+        --hl-op: rgb(159 134 255);
+        --hl-diff-del-bg: rgba(239, 68, 68, .25);
+        --hl-diff-ins-bg: rgba(34, 197, 94, .25);
+        --hl-diff-del-x: rgba(239, 68, 68, .45);
+        --hl-diff-ins-x: rgba(34, 197, 94, .45);
+
+        --st-success: rgb(51 209 182);
+        --st-failure: rgb(239 68 68);
+        --st-warning: rgb(224 179 75);
+        --st-skipped: rgb(163 163 163);
+
+        --cc-table-header-bg: rgba(255, 255, 255, .08);
+        --cc-table-stripe-bg: rgba(255, 255, 255, .04);
+    }
+}
+
+[data-theme='dark'] {
+    --cc-primary: rgba(0, 209, 0);
+    --cc-accent: rgba(0, 209, 0);
+    --cc-primary-05: rgba(0, 209, 0, .05);
+    --cc-primary-10: rgba(0, 209, 0, .10);
+
+    --cc-text: rgb(230 230 230);
+    --cc-muted: rgb(163 163 163);
+    --cc-bg: rgb(18 18 18);
+    --cc-surface: rgb(28 28 28);
+    --cc-border: rgb(42 42 42);
+    --cc-blockquote-bg: var(--cc-primary-10);
+
+    --code-bg: rgb(20 20 20);
+    --code-fg: rgb(232 232 232);
+    --code-border: var(--cc-border);
+
+    --hl-keyword: rgb(163 196 0);
+    --hl-const: rgb(224 179 75);
+    --hl-attr: rgb(78 164 224);
+    --hl-entity: rgb(240 121 43);
+    --hl-error: rgb(239 68 68);
+    --hl-num: rgb(244 114 182);
+    --hl-str: rgb(51 209 182);
+    --hl-op: rgb(159 134 255);
+    --hl-diff-del-bg: rgba(239, 68, 68, .25);
+    --hl-diff-ins-bg: rgba(34, 197, 94, .25);
+    --hl-diff-del-x: rgba(239, 68, 68, .45);
+    --hl-diff-ins-x: rgba(34, 197, 94, .45);
+
+    --st-success: rgb(51 209 182);
+    --st-failure: rgb(239 68 68);
+    --st-warning: rgb(224 179 75);
+    --st-skipped: rgb(163 163 163);
+
+    --cc-table-header-bg: rgba(255, 255, 255, .08);
+    --cc-table-stripe-bg: rgba(255, 255, 255, .04);
+}

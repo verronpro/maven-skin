@@ -1,103 +1,4 @@
-:root {
-    /* CRT green brand & theme tokens */
-    --cc-primary: rgba(0, 120, 0);
-    --cc-accent: rgba(0, 120, 0);
-    --cc-primary-05: rgba(0, 120, 0, .05);
-    --cc-primary-10: rgba(0, 120, 0, .10);
-
-    /* Solarized Light inspired base */
-    --cc-bg: rgb(253 246 227); /* base3 */
-    --cc-surface: rgb(238 232 213); /* base2 */
-    --cc-text: rgb(7 54 66); /* base02 */
-    --cc-muted: rgb(101 123 131); /* base00 */
-    --cc-border: rgb(147 161 161); /* base1 */
-    --cc-blockquote-bg: var(--cc-primary-05);
-
-    /* Code blocks */
-    --code-bg: var(--cc-surface);
-    --code-fg: rgb(7 54 66);
-    --code-border: var(--cc-border);
-
-    /* JXR source colouring (Solarized Light inspired) */
-    --hl-comment: rgb(147 161 161);
-    --hl-keyword: rgb(133 153 0);
-    --hl-const: rgb(181 137 0);
-    --hl-str: rgb(42 161 152);
-
-    /* Status colours for Maven reports (surefire, jacoco, …) */
-    --st-success: rgb(42 161 152);
-    --st-failure: rgb(220 50 47);
-    --st-warning: rgb(181 137 0);
-    --st-skipped: rgb(147 161 161);
-
-    /* Table surfaces */
-    --cc-table-header-bg: rgba(17, 24, 39, .06);
-    --cc-table-stripe-bg: rgba(17, 24, 39, .03);
-}
-
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
-        /* Lighter CRT green brand & theme tokens */
-        --cc-primary: rgba(0, 209, 0);
-        --cc-accent: rgba(0, 209, 0);
-        --cc-primary-05: rgba(0, 209, 0, .05);
-        --cc-primary-10: rgba(0, 209, 0, .10);
-
-        --cc-text: rgb(230 230 230);
-        --cc-muted: rgb(163 163 163);
-        --cc-bg: rgb(18 18 18);
-        --cc-surface: rgb(28 28 28);
-        --cc-border: rgb(42 42 42);
-        --cc-blockquote-bg: var(--cc-primary-10);
-
-        --code-bg: rgb(20 20 20);
-        --code-fg: rgb(232 232 232);
-        --code-border: var(--cc-border);
-
-        --hl-keyword: rgb(163 196 0);
-        --hl-const: rgb(224 179 75);
-        --hl-str: rgb(51 209 182);
-
-        --st-success: rgb(51 209 182);
-        --st-failure: rgb(239 68 68);
-        --st-warning: rgb(224 179 75);
-        --st-skipped: rgb(163 163 163);
-
-        --cc-table-header-bg: rgba(255, 255, 255, .08);
-        --cc-table-stripe-bg: rgba(255, 255, 255, .04);
-    }
-}
-
-[data-theme='dark'] {
-    /* Lighter CRT green brand & theme tokens */
-    --cc-primary: rgba(0, 209, 0);
-    --cc-accent: rgba(0, 209, 0);
-    --cc-primary-05: rgba(0, 209, 0, .05);
-    --cc-primary-10: rgba(0, 209, 0, .10);
-
-    --cc-text: rgb(230 230 230);
-    --cc-muted: rgb(163 163 163);
-    --cc-bg: rgb(18 18 18);
-    --cc-surface: rgb(28 28 28);
-    --cc-border: rgb(42 42 42);
-    --cc-blockquote-bg: var(--cc-primary-10);
-
-    --code-bg: rgb(20 20 20);
-    --code-fg: rgb(232 232 232);
-    --code-border: var(--cc-border);
-
-    --hl-keyword: rgb(163 196 0);
-    --hl-const: rgb(224 179 75);
-    --hl-str: rgb(51 209 182);
-
-    --st-success: rgb(51 209 182);
-    --st-failure: rgb(239 68 68);
-    --st-warning: rgb(224 179 75);
-    --st-skipped: rgb(163 163 163);
-
-    --cc-table-header-bg: rgba(255, 255, 255, .08);
-    --cc-table-stripe-bg: rgba(255, 255, 255, .04);
-}
+@import url("tokens.css");
 
 /* 1. BASE STYLES */
 html {
@@ -800,6 +701,57 @@ td.flake, .flake > td, tr.flake td {
     color: var(--cc-muted);
 }
 
+.search-card input[type='search'] {
+    width: 100%;
+    padding: .45rem .6rem;
+    border: 1px solid var(--cc-border);
+    background: var(--cc-bg);
+    color: var(--cc-text);
+    font: inherit;
+}
+
+.search-card input[type='search']:focus-visible {
+    outline: 3px solid var(--cc-primary);
+    outline-offset: 1px;
+}
+
+.search-results {
+    list-style: none;
+    padding-left: 0;
+    margin: .5rem 0 0;
+    font-size: .9rem;
+}
+
+.search-results li + li {
+    margin-top: .35rem;
+}
+
+.source pre {
+    position: relative;
+}
+
+.copy-code {
+    position: absolute;
+    top: .35rem;
+    right: .35rem;
+    padding: .15rem .45rem;
+    border: 1px solid var(--cc-border);
+    background: var(--cc-bg);
+    color: var(--cc-text);
+    font: inherit;
+    font-size: .75rem;
+    cursor: pointer;
+}
+
+.copy-code:hover {
+    background: var(--cc-primary-10);
+}
+
+.copy-code:focus-visible {
+    outline: 3px solid var(--cc-primary);
+    outline-offset: 1px;
+}
+
 /* 13. PRINT STYLES */
 @media print {
     body {
@@ -808,7 +760,7 @@ td.flake, .flake > td, tr.flake td {
         background: white;
     }
 
-    nav, header, footer, .site-header, .site-footer, .home-sidebar, .breadcrumbs, .post-edit-link {
+    nav, header, footer, .site-header, .site-footer, .home-sidebar, .breadcrumbs, .post-edit-link, .copy-code {
         display: none !important;
     }
 
