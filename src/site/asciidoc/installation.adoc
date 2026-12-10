@@ -121,6 +121,12 @@ Add this to your `pom.xml` `<build><plugins>` section:
 </plugin>
 ----
 
+NOTE: Keep `<coderay-css>style</coderay-css>`. The Asciidoctor Doxia module always emits
+inline `style="color:#nnn"` attributes for highlighted tokens, whatever that attribute says, so
+the skin remaps CodeRay's default palette onto its own theme tokens with `!important` rules in
+`css/stylesheet.css`. That keeps code readable in both the light and the dark theme without
+adding a highlighter stylesheet of your own.
+
 == Local Site Generation
 
 === Generate Your Site
