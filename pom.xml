@@ -8,7 +8,7 @@
     <name>Verron.pro Maven Skin</name>
     <groupId>pro.verron</groupId>
     <artifactId>maven-skin</artifactId>
-    <version>1.0.16</version>
+    <version>1.0.17-SNAPSHOT</version>
     <description>Maven site blog-like skin for verron.pro domain</description>
     <packaging>jar</packaging>
     <url>https://maven-skin.verron.pro</url>
@@ -17,7 +17,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.report.outputEncoding>UTF-8</project.report.outputEncoding>
-        <project.build.outputTimestamp>2026-12-10T04:31:40Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-10T04:37:42Z</project.build.outputTimestamp>
 
         <maven.compiler.release>25</maven.compiler.release>
         <maven.compiler.source>25</maven.compiler.source>
