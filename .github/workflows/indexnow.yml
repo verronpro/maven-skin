@@ -52,7 +52,7 @@ jobs:
 
       - name: Restore the last submitted URL set
         if: inputs.skip-unchanged
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .indexnow
           key: indexnow-${{ inputs.host }}-${{ github.run_id }}
