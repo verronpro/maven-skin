@@ -292,44 +292,32 @@
     #end
 #end
 
-## Google Analytics — enabled via <custom><analytics><googleAnalyticsId>G-XXX</googleAnalyticsId></analytics></custom> in site.xml.
-## Falls back to legacy <googleAnalyticsAccountId> in site.xml for back-compat.
-#macro ( googleAnalytics )
+## Optional analytics — configured via site.xml:
+##   <custom><analytics><googleAnalyticsId>G-XXX</googleAnalyticsId>
+##   <ahrefsKey>...</ahrefsKey></analytics></custom>
+## Falls back to legacy <googleAnalyticsAccountId> for back-compat.
+## The shared analytics-consent.js injects provider scripts only after consent.
+#macro ( analyticsConsent )
     #set ( $analyticsEl = $decoration.custom.getChild( 'analytics' ) )
-    #set ( $gaId = false )
+    #set ( $gaId = "" )
+    #set ( $ahrefsKey = "" )
     #if ( $analyticsEl )
         #set ( $gaIdEl = $analyticsEl.getChild( 'googleAnalyticsId' ) )
         #if ( $gaIdEl ) #set ( $gaId = $gaIdEl.getValue() ) #end
+        #set ( $ahrefsEl = $analyticsEl.getChild( 'ahrefsKey' ) )
+        #if ( $ahrefsEl ) #set ( $ahrefsKey = $ahrefsEl.getValue() ) #end
     #end
-    #if ( !$gaId && $decoration.googleAnalyticsAccountId && $decoration.googleAnalyticsAccountId != "" )
+    #if ( $gaId == "" && $decoration.googleAnalyticsAccountId && $decoration.googleAnalyticsAccountId != "" )
         #set ( $gaId = $decoration.googleAnalyticsAccountId )
     #end
-    #if ( $gaId )
-    <!-- Google Analytics -->
-    <script async
-            src="https://www.googletagmanager.com/gtag/js?id=$gaId"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-
-        gtag('js', new Date());
-        gtag('config', '$gaId');
-    </script>
-    #end
-#end
-
-## Ahrefs analytics — enabled via <custom><analytics><ahrefsKey>...</ahrefsKey></analytics></custom>.
-#macro ( ahrefsAnalytics )
-    #set ( $analyticsEl = $decoration.custom.getChild( 'analytics' ) )
-    #if ( $analyticsEl )
-        #set ( $ahrefsEl = $analyticsEl.getChild( 'ahrefsKey' ) )
-        #if ( $ahrefsEl )
-        <script async src="https://analytics.ahrefs.com/analytics.js"
-                data-key="$ahrefsEl.getValue()"></script>
-        #end
+    #if ( $gaId != "" || $ahrefsKey != "" )
+    <div id="analytics-consent"
+         data-ga-id="$esc.xml($gaId)"
+         data-ahrefs-key="$esc.xml($ahrefsKey)"
+         hidden></div>
+    <button type="button" class="analytics-consent__trigger"
+            data-analytics-consent-trigger hidden>Privacy settings</button>
+    <script defer src="$relativePath/js/analytics-consent.js"></script>
     #end
 #end
 
