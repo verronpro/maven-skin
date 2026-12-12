@@ -83,10 +83,12 @@
                 <configuration>
                     <generateSitemap>true</generateSitemap>
                     <generateProjectInfo>true</generateProjectInfo>
-                    <attributes>
-                        <source-highlighter>coderay</source-highlighter>
-                        <coderay-css>style</coderay-css>
-                    </attributes>
+                    <asciidoc>
+                        <attributes>
+                            <source-highlighter>coderay</source-highlighter>
+                            <coderay-css>style</coderay-css>
+                        </attributes>
+                    </asciidoc>
                 </configuration>
                 <dependencies>
                     <dependency>
