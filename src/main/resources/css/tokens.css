@@ -60,6 +60,22 @@
     /* Table surfaces used by the Maven skin */
     --cc-table-header-bg: rgba(17, 24, 39, .06);
     --cc-table-stripe-bg: rgba(17, 24, 39, .03);
+
+    /* Shared type scale, layout measure and spacing (theme-independent) */
+    --cc-type--1: .75rem;    /* 12px tags / fine labels */
+    --cc-type-0: .875rem;    /* 14px meta */
+    --cc-type-1: 1rem;       /* 16px body */
+    --cc-type-2: 1.125rem;   /* 18px lead */
+    --cc-type-3: 1.5rem;     /* 24px section heading */
+    --cc-type-4: 2rem;       /* 32px feature heading */
+    --cc-type-5: 3.5rem;     /* 56px masthead */
+    --cc-container: min(1200px, 100% - 3rem);
+    --cc-measure: 68ch;
+    --cc-space-1: .5rem;
+    --cc-space-2: 1rem;
+    --cc-space-3: 1.5rem;
+    --cc-space-4: 2.5rem;
+    --cc-space-5: 4rem;
 }
 
 /* These two dark blocks mirror each other: the media query covers a no-JS

@@ -27,7 +27,7 @@ body {
 }
 
 h1, h2, h3, h4 {
-    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-family: inherit;
     margin-top: 0;
 }
 
@@ -58,7 +58,7 @@ a.externalLink::after {
 
 /* 2. LAYOUT & CONTAINERS */
 .container-wide {
-    max-width: min(1200px, 100% - 2rem);
+    max-width: var(--cc-container, min(1200px, 100% - 3rem));
     margin-inline: auto;
     padding-inline: 1rem;
 }
@@ -93,6 +93,23 @@ a.externalLink::after {
 .home-sidebar {
     padding: 0;
     min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* On desktop the <details> element is transparent: its content is simply the
+ * sidebar stack, with no disclosure summary. On mobile (below) it becomes a
+ * collapsible documentation menu placed above the article. */
+.sidebar-drawer {
+    display: contents;
+}
+
+.sidebar-drawer__toggle {
+    display: none;
+}
+
+details.sidebar-drawer > .sidebar-drawer__content {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
@@ -319,6 +336,59 @@ p.tableblock {
 
     .site-header__nav a {
         font-size: .9rem;
+    }
+
+    /* Put the collapsible TOC + documentation menu above the article so
+     * mobile readers do not have to scroll the entire page to reach it. */
+    .home-grid {
+        gap: 1rem;
+    }
+
+    .home-sidebar {
+        order: -1;
+        min-width: 0;
+    }
+
+    .sidebar-drawer {
+        display: block;
+    }
+
+    .sidebar-drawer__toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: .75rem 1rem;
+        background: var(--cc-surface);
+        border: 1px solid var(--cc-border);
+        border-radius: 0;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .sidebar-drawer__toggle::-webkit-details-marker {
+        display: none;
+    }
+
+    .sidebar-drawer__toggle::after {
+        content: "+";
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+
+    .sidebar-drawer[open] .sidebar-drawer__toggle::after {
+        content: "\2212";
+    }
+
+    .sidebar-drawer__toggle:focus-visible {
+        outline: 3px solid var(--cc-primary);
+        outline-offset: 2px;
+    }
+
+    details.sidebar-drawer > .sidebar-drawer__content {
+        margin-top: .75rem;
     }
 }
 
@@ -796,6 +866,130 @@ td.flake, .flake > td, tr.flake td {
 .copy-code:focus-visible {
     outline: 3px solid var(--cc-primary);
     outline-offset: 1px;
+}
+
+/* 12b. LANDING PAGE (office-stamper root index)
+ * The AsciiDoc source order defines the hero: h1, lead paragraph, CTA row,
+ * badge meta row. Roles are not carried through the Doxia renderer, so these
+ * structural selectors are intentional and scoped to body.layout-landing. */
+.post-content > h1:first-of-type,
+.post-content > .section > h1:first-of-type {
+    font-size: var(--cc-type-4, 2rem);
+    line-height: 1.2;
+    letter-spacing: -.015em;
+    margin: 0 0 var(--cc-space-2);
+    color: var(--cc-text);
+}
+
+.post-content h2 {
+    font-size: var(--cc-type-3, 1.5rem);
+    line-height: 1.25;
+    margin: var(--cc-space-4) 0 var(--cc-space-2);
+}
+
+.post-content h3 {
+    font-size: var(--cc-type-2, 1.125rem);
+    line-height: 1.35;
+    margin: var(--cc-space-3) 0 var(--cc-space-1);
+}
+
+.layout-landing .post-content > h1:first-of-type {
+    font-size: var(--cc-type-5, 3.5rem);
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin: 0 0 var(--cc-space-1);
+}
+
+.layout-landing .post-content > h1:first-of-type + p {
+    font-size: var(--cc-type-2, 1.125rem);
+    color: var(--cc-muted);
+    max-width: var(--cc-measure, 68ch);
+    margin: 0 0 var(--cc-space-3);
+}
+
+.layout-landing .post-content > h1 + p + p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin: 0 0 var(--cc-space-2);
+}
+
+.layout-landing .post-content > h1 + p + p a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--cc-primary);
+    background: transparent;
+    color: var(--cc-primary-text);
+    font-size: var(--cc-type-1, 1rem);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.layout-landing .post-content > h1 + p + p a:first-of-type {
+    background: var(--cc-primary);
+    color: var(--cc-bg);
+}
+
+.layout-landing .post-content > h1 + p + p a:hover {
+    background: var(--cc-primary-10);
+    color: var(--cc-primary-text);
+    text-decoration: underline;
+}
+
+.layout-landing .post-content > h1 + p + p a:first-of-type:hover {
+    background: var(--cc-primary);
+    color: var(--cc-bg);
+}
+
+.layout-landing .post-content > h1 + p + p a:focus-visible {
+    outline: 3px solid var(--cc-primary);
+    outline-offset: 2px;
+}
+
+.layout-landing .post-content > h1 + p + p + p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cc-space-2);
+    margin: 0 0 var(--cc-space-4);
+    padding-bottom: var(--cc-space-3);
+    border-bottom: 1px solid var(--cc-border);
+    font-size: var(--cc-type--1, .75rem);
+    color: var(--cc-muted);
+}
+
+.layout-landing .post-content > h1 + p + p + p img {
+    display: block;
+    height: 18px;
+    width: auto;
+    filter: grayscale(1);
+    opacity: .75;
+}
+
+.layout-landing .post-content > h1 + p + p + p a:hover img,
+.layout-landing .post-content > h1 + p + p + p a:focus-visible img {
+    filter: none;
+    opacity: 1;
+}
+
+@media (max-width: 800px) {
+    .layout-landing .post-content > h1:first-of-type {
+        font-size: var(--cc-type-4, 2rem);
+    }
+
+    .layout-landing .post-content > h1 + p + p {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .layout-landing .post-content > h1 + p + p a {
+        width: 100%;
+    }
 }
 
 /* 13. PRINT STYLES */

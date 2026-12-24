@@ -56,7 +56,11 @@
     #searchScripts()
     #openGraph()
 </head>
-<body class="layout-doc">
+#set( $bodyLayout = "layout-doc" )
+#if( $project.artifactId == "office-stamper" && $docRenderingContext.doxiaSourcePath && $docRenderingContext.doxiaSourcePath.trim() == "src/site/asciidoc/index.adoc" )
+    #set( $bodyLayout = "layout-doc layout-landing" )
+#end
+<body class="$bodyLayout">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" role="banner">
     <div class="container-wide site-header__inner">
@@ -172,12 +176,17 @@ Z"/>
             #end
         </article>
         <aside class="home-sidebar" aria-label="Sidebar">
-            <nav class="card sidebar-menu" aria-label="Table of contents">
-                #setupTableOfContents({'minHeadings': 2})
-            </nav>
-            #mainMenu( $decoration.body.menus )
-            #publishVersionCard()
-            #searchCard()
+            <details class="sidebar-drawer">
+                <summary class="sidebar-drawer__toggle">Documentation menu</summary>
+                <div class="sidebar-drawer__content">
+                    <nav class="card sidebar-menu" aria-label="Table of contents">
+                        #setupTableOfContents({'minHeadings': 2})
+                    </nav>
+                    #mainMenu( $decoration.body.menus )
+                    #publishVersionCard()
+                    #searchCard()
+                </div>
+            </details>
         </aside>
     </div>
 </main>
@@ -210,6 +219,16 @@ Z"/>
     document.querySelectorAll('table.bodyTable[style]').forEach(function (t) {
         t.removeAttribute('style');
     });
+
+    /* Close the mobile documentation drawer after tapping a link inside it. */
+    const sidebarDrawer = document.querySelector('.sidebar-drawer');
+    if (sidebarDrawer) {
+        sidebarDrawer.addEventListener('click', function (event) {
+            if (event.target.closest('a') && window.matchMedia('(max-width: 800px)').matches) {
+                sidebarDrawer.open = false;
+            }
+        });
+    }
 
     /* Theme toggle logic */
     const themeToggle = document.getElementById('theme-toggle');
