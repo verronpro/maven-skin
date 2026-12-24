@@ -37,9 +37,23 @@ jobs:
       - name: Commit and push release version
         run: |
           git add .
-          git commit -m "chore: release ${{ env.RELEASE_VERSION }}"
-          git tag -a "v${{ env.RELEASE_VERSION }}" -m "Release v${{ env.RELEASE_VERSION }}"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: release ${{ env.RELEASE_VERSION }}"
+          fi
+          if ! git rev-parse -q --verify "refs/tags/v${{ env.RELEASE_VERSION }}" >/dev/null; then
+            git tag -a "v${{ env.RELEASE_VERSION }}" -m "Release v${{ env.RELEASE_VERSION }}"
+          fi
           git push origin HEAD:main
+
+      - name: Verify signing environment
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_SECRET_PASS }}
+        run: |
+          echo "GPG passphrase length: ${#MAVEN_GPG_PASSPHRASE}"
+          gpg --version | head -2
+          gpg --list-secret-keys --keyid-format=long | head -20
+          echo "allow-loopback-pinentry" >> "$GNUPGHOME/gpg-agent.conf"
+          gpgconf --kill gpg-agent || true
 
       - name: Publish to Maven Central
         run: mvn -B -ntp deploy -P gpg,!mut
