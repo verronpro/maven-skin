@@ -45,6 +45,13 @@ jobs:
           fi
           git push origin HEAD:main
 
+      - name: Preset gpg-agent passphrase
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_SECRET_PASS }}
+        run: |
+          echo "release-signing-probe" > "$RUNNER_TEMP/probe.txt"
+          printf '%s\n' "$MAVEN_GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --local-user 8FDE7C8D46671BF1 --detach-sign -o "$RUNNER_TEMP/probe.sig" "$RUNNER_TEMP/probe.txt"
+
       - name: Publish to Maven Central
         run: mvn -B -ntp deploy -P gpg,!mut
         env:
