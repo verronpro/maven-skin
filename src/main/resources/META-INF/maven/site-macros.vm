@@ -145,7 +145,7 @@
     #foreach( $menu in $menus )
         #if ( $menu.name && $menu.items && $menu.items.size() > 0 )
         <nav class="card sidebar-menu" aria-label="$esc.xml($menu.name)">
-            <h3>$esc.xml($menu.name)</h3>
+            <p class="sidebar-menu__title">$esc.xml($menu.name)</p>
             <ul class="sidebar-nav">
                 #foreach( $item in $menu.items )
             #menuItem( $item )
@@ -174,7 +174,7 @@
 #set ( $ecosystemLinks = $ecosystemEl.getChildren( 'link' ) )
 #if ( $ecosystemLinks && $ecosystemLinks.size() > 0 )
 <nav class="card sidebar-menu" aria-label="$esc.xml($ecosystemTitle)">
-    <h3>$esc.xml($ecosystemTitle)</h3>
+    <p class="sidebar-menu__title">$esc.xml($ecosystemTitle)</p>
     <ul class="sidebar-nav">
 #foreach ( $ecosystemLink in $ecosystemLinks )
 #set ( $ecosystemHref = $ecosystemLink.getAttribute( 'href' ) )
@@ -210,7 +210,7 @@
     #searchEnabled()
     #if( $showSearch )
 <nav class="card sidebar-menu search-card" aria-label="Documentation search">
-    <h3><label for="docs-search">Search docs</label></h3>
+    <p class="sidebar-menu__title"><label for="docs-search">Search docs</label></p>
     <input type="search" id="docs-search" autocomplete="off"
            placeholder="Search this site..."
            aria-controls="docs-search-results"/>
@@ -239,7 +239,7 @@
             #set ( $renderedDate = $date )
         #end
     <div class="card sidebar-meta">
-        <h3>Project</h3>
+        <p class="sidebar-menu__title">Project</p>
         <ul class="list-compact">
             #if ( $hasVersion )
                 <li><span class="muted">Version:</span> <span
@@ -420,7 +420,7 @@
     #set( $socialEl = $decoration.custom.getChild( 'social' ) )
     #set( $twitterSite = "" )
     #set( $ogLocale = "en_US" )
-    #set( $themeColor = "#007800" )
+    #set( $themeColor = "#fdf6e3" )
     #if ( $socialEl )
         #set( $socialImageEl = $socialEl.getChild( 'image' ) )
         #if ( $socialImageEl && !$ogImage )

@@ -82,7 +82,7 @@ src/main/resources/
 ├── js/
 │   └── toc-generator.js
 ├── css/
-│   └── toc-styles.css
+│   └── stylesheet.css
 └── META-INF/maven/
     └── toc-macros.vm
 ....
@@ -109,7 +109,7 @@ Or manually:
 
 [source,html]
 ----
-<link rel="stylesheet" href="css/toc-styles.css">
+<link rel="stylesheet" href="css/stylesheet.css">
 <div class="toc-container"></div>
 <script src="js/toc-generator.js"></script>
 <script>
@@ -128,7 +128,7 @@ Or manually:
 <!DOCTYPE html>
 <html>
 <head>
-  <link rel="stylesheet" href="css/toc-styles.css">
+  <link rel="stylesheet" href="css/stylesheet.css">
 </head>
 <body>
   <div class="toc-container"></div>
@@ -525,8 +525,7 @@ The TOC uses modern JavaScript (`const`, `Set`, `closest`, `matchMedia`, and `re
 |===
 |File |Raw |Gzipped
 |toc-generator.js |8.5 KB |2.5 KB
-|toc-styles.css |3.6 KB |1.0 KB
-|*Total* |*12.1 KB* |*3.5 KB*
+|*Total* |*8.5 KB* |*2.5 KB*
 |===
 
 ==== Optimization Techniques

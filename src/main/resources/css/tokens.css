@@ -22,8 +22,6 @@
     --cc-blockquote-bg: var(--cc-primary-05);
 
     /* Blog-only surfaces (kept here so both sites share one token set) */
-    --cc-tbl-header-bg: rgba(255, 255, 255, .04);
-    --cc-tbl-even-bg: rgba(255, 255, 255, .02);
     --cc-diagram-bg: rgba(0, 0, 0, .75);
 
     /* Code blocks */

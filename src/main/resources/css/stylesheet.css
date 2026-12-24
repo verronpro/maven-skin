@@ -50,6 +50,16 @@ a:hover {
     text-decoration: underline;
 }
 
+a:focus-visible {
+    outline: 3px solid var(--cc-primary);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--cc-primary-10);
+    color: inherit;
+}
+
 a.externalLink::after {
     content: " ↗";
     font-size: .85em;
@@ -123,9 +133,11 @@ details.sidebar-drawer > .sidebar-drawer__content {
     background: var(--cc-surface);
 }
 
-.card h3 {
+.card h3,
+.sidebar-menu__title {
     margin: 0 0 .5rem;
     font-size: 1rem;
+    font-weight: 600;
 }
 
 .theme-toggle {
@@ -288,6 +300,7 @@ p.tableblock {
     top: 0;
     z-index: 50;
     background: var(--cc-surface);
+    border-top: 2px solid var(--cc-primary);
     border-bottom: 1px solid var(--cc-border);
 }
 
@@ -323,6 +336,11 @@ p.tableblock {
 
 .site-header__nav a:hover {
     text-decoration: underline;
+}
+
+.site-header__nav a:focus-visible {
+    outline: 3px solid var(--cc-primary);
+    outline-offset: 2px;
 }
 
 .site-header__nav a.externalLink::after {
@@ -448,11 +466,9 @@ a.poweredBy img {
     font-weight: 600;
 }
 
-/* 7. SIDEBAR MENU (Maven menus rendered as cards) */
-.sidebar-menu h3 {
-    margin: 0 0 .5rem;
-    font-size: 1rem;
-}
+/* 7. SIDEBAR MENU (Maven menus rendered as cards)
+ * Section labels use <p class="sidebar-menu__title"> so the sidebar does not
+ * precede the article headings in the document outline. */
 
 .sidebar-nav {
     list-style: none;
@@ -748,6 +764,7 @@ td.flake, .flake > td, tr.flake td {
 .toc-title {
     margin: 0 0 .75rem;
     font-size: 1rem;
+    font-weight: 600;
 }
 
 .toc-list {
@@ -899,6 +916,7 @@ td.flake, .flake > td, tr.flake td {
     font-weight: 700;
     letter-spacing: -.02em;
     margin: 0 0 var(--cc-space-1);
+    text-wrap: balance;
 }
 
 .layout-landing .post-content > h1:first-of-type + p {
@@ -977,6 +995,28 @@ td.flake, .flake > td, tr.flake td {
     opacity: 1;
 }
 
+/* Module landings carry a quiet metadata line (coordinates, license, parent
+ * link) instead of CI badges. */
+.layout-landing--module .post-content > h1 + p + p + p {
+    display: block;
+    margin-bottom: var(--cc-space-4);
+    padding-bottom: var(--cc-space-3);
+    border-bottom: 1px solid var(--cc-border);
+    font-size: var(--cc-type--1, .75rem);
+    color: var(--cc-muted);
+}
+
+.layout-landing--module .post-content > h1 + p + p + p code {
+    padding: .05rem .3rem;
+    border: 1px solid var(--cc-border);
+    background: var(--cc-surface);
+    font-size: inherit;
+}
+
+.layout-landing--module .post-content > h1 + p + p + p a {
+    color: var(--cc-primary-text);
+}
+
 @media (max-width: 800px) {
     .layout-landing .post-content > h1:first-of-type {
         font-size: var(--cc-type-4, 2rem);
@@ -989,6 +1029,25 @@ td.flake, .flake > td, tr.flake td {
 
     .layout-landing .post-content > h1 + p + p a {
         width: 100%;
+    }
+}
+
+/* 12c. COARSE-POINTER TARGETS (WCAG 2.2, 44px touch floor) */
+@media (pointer: coarse) {
+    .site-header__nav a,
+    .theme-toggle,
+    .copy-code,
+    .sidebar-nav a,
+    .toc-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .search-card input[type='search'] {
+        min-height: 44px;
     }
 }
 

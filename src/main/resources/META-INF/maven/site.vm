@@ -55,10 +55,23 @@
     <script defer src="$relativePath/js/code-copy.js"></script>
     #searchScripts()
     #openGraph()
+    <script>
+        (function () {
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            if (!themeColor) return;
+            themeColor.setAttribute('data-light', themeColor.getAttribute('content'));
+            if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                themeColor.setAttribute('content', '#121212');
+            }
+        })();
+    </script>
 </head>
 #set( $bodyLayout = "layout-doc" )
-#if( $project.artifactId == "office-stamper" && $docRenderingContext.doxiaSourcePath && $docRenderingContext.doxiaSourcePath.trim() == "src/site/asciidoc/index.adoc" )
+#if( ($project.artifactId == "office-stamper" || $project.artifactId == "engine" || $project.artifactId == "cli" || $project.artifactId == "excel-context" || $project.artifactId == "utils") && $docRenderingContext.doxiaSourcePath && $docRenderingContext.doxiaSourcePath.trim().endsWith("src/site/asciidoc/index.adoc") )
     #set( $bodyLayout = "layout-doc layout-landing" )
+    #if( $project.artifactId != "office-stamper" )
+        #set( $bodyLayout = "layout-doc layout-landing layout-landing--module" )
+    #end
 #end
 <body class="$bodyLayout">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -240,6 +253,8 @@ Z"/>
             document.documentElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
             themeToggle.setAttribute('aria-pressed', String(newTheme === 'dark'));
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            if (themeColor) themeColor.setAttribute('content', newTheme === 'dark' ? '#121212' : (themeColor.getAttribute('data-light') || '#fdf6e3'));
             document.dispatchEvent(new CustomEvent('themechange', {detail: {theme: newTheme}}));
         });
     }

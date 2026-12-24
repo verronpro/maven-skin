@@ -135,7 +135,7 @@ structured-data publisher, the first `<developer>` supplies the article author,
 | Header logo and browser icon, as paths relative to the site root.
 
 | `themeColor`
-| Value of `<meta name="theme-color">`. Defaults to the skin's brand green.
+| Light-theme value of `<meta name="theme-color">`. Defaults to the light background token (`#fdf6e3`); the theme scripts switch it to the dark background (`#121212`) whenever dark mode is active.
 
 | `social/image`, `social/description`
 | Site-wide Open Graph and Twitter Card defaults; `<body><head>` can override both per page.

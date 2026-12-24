@@ -192,12 +192,12 @@
 
         const tocContainer = document.createElement('div');
         tocContainer.className = 'toc-container';
-        tocContainer.innerHTML = '<h3 class="toc-title">Table of Contents</h3>';
+        tocContainer.innerHTML = '<p class="toc-title">Table of Contents</p>';
         tocContainer.appendChild(tocList);
         mainContent.insertBefore(tocContainer, mainContent.firstChild);
       } else {
         // Clear existing content and inject TOC
-        container.innerHTML = '<h3 class="toc-title">Table of Contents</h3>';
+        container.innerHTML = '<p class="toc-title">Table of Contents</p>';
         container.appendChild(tocList);
       }
     },
