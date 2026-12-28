@@ -1,0 +1,116 @@
+name: Deploy Maven Site (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      host:
+        description: 'Public site host, e.g. asciidoc.verron.pro'
+        required: true
+        type: string
+      indexnow_key:
+        description: 'IndexNow key published at /<key>.txt on the site'
+        required: true
+        type: string
+      build_mode:
+        description: 'verify for consumers, install for maven-skin itself'
+        required: false
+        default: verify
+        type: string
+      pitest:
+        description: 'never | always | preserve (keep currently live Pitest report)'
+        required: false
+        default: preserve
+        type: string
+      enhancer_version:
+        description: 'Version of pro.verron:maven-skin-reports'
+        required: false
+        default: '1.0.0'
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site-pages-${{ inputs.host }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v7
+        with:
+          repository: verronpro/maven-skin
+          ref: main
+          path: .skin-tools
+
+      - uses: actions/setup-java@v6
+        with:
+          java-version: 25
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build and test
+        env:
+          MAVEN_OPTS: >-
+            -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
+            -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
+        run: |
+          GOAL="verify"
+          if [ "${{ inputs.build_mode }}" = "install" ]; then GOAL="install"; fi
+          PROFILE=""
+          if [ "${{ inputs.pitest }}" = "always" ]; then PROFILE="-Pmut"; fi
+          mvn -B -ntp clean "$GOAL" $PROFILE
+
+      - name: Preserve live Pitest report
+        if: inputs.pitest == 'preserve'
+        env:
+          SITE_HOST: ${{ inputs.host }}
+        run: |
+          mkdir -p target/site/pitest
+          wget --no-verbose --mirror --no-parent --no-host-directories \
+            --directory-prefix=target/site --tries=2 --timeout=20 \
+            "https://${SITE_HOST}/pitest/" || echo "No existing live Pitest report found"
+
+      - name: Generate and stage site
+        run: mvn -B -ntp site site:stage
+
+      - name: Enhance generated report pages
+        env:
+          SITE_HOST: ${{ inputs.host }}
+        run: >-
+          mvn -B -ntp -N
+          pro.verron:maven-skin-reports:${{ inputs.enhancer_version }}:enhance
+          -DskinReports.siteUrl="https://${SITE_HOST}"
+
+      - name: Validate staged site
+        env:
+          SITE_HOST: ${{ inputs.host }}
+        run: python3 .skin-tools/.github/scripts/validate-site.py target/staging "https://${SITE_HOST}"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: 'target/staging'
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  indexnow:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    uses: verronpro/maven-skin/.github/workflows/indexnow.yml@main
+    with:
+      host: ${{ inputs.host }}
+      key: ${{ inputs.indexnow_key }}
+      sitemap: https://${{ inputs.host }}/sitemap.xml

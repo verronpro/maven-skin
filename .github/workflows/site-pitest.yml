@@ -1,0 +1,33 @@
+name: Refresh Maven Site with Pitest (reusable)
+
+# Call from a project's scheduled or manually dispatched workflow to publish a
+# fresh mutation report while keeping the same enhancer and validation gate as
+# every normal site deploy.
+on:
+  workflow_call:
+    inputs:
+      host:
+        required: true
+        type: string
+      indexnow_key:
+        required: true
+        type: string
+      build_mode:
+        required: false
+        default: verify
+        type: string
+      enhancer_version:
+        required: false
+        default: '1.0.0'
+        type: string
+
+jobs:
+  deploy:
+    uses: verronpro/maven-skin/.github/workflows/site-pages.yml@main
+    with:
+      host: ${{ inputs.host }}
+      indexnow_key: ${{ inputs.indexnow_key }}
+      build_mode: ${{ inputs.build_mode }}
+      pitest: always
+      enhancer_version: ${{ inputs.enhancer_version }}
+    secrets: inherit

@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Validate a staged Maven site before GitHub Pages deployment.
+
+Checks canonical links and report enhancement markers on generated reports,
+absolute canonical links on skin-rendered pages, sitemap hygiene (no Ahrefs
+verification file, no off-host URLs) and internal links in project-reports.html.
+
+Usage: python3 validate-site.py <staging-dir> <site-url>
+"""
+
+import os
+import re
+import sys
+from pathlib import Path
+
+REPORT_DIRS = {"apidocs", "testapidocs", "jacoco", "pitest"}
+MARKER = 'data-verron-reports="enhanced"'
+CANONICAL_TAG = re.compile(r"<link[^>]*\brel\s*=\s*[\"']?canonical[\"']?[^>]*>", re.I)
+HREF_ATTR = re.compile(r"\bhref\s*=\s*[\"']([^\"']*)[\"']", re.I)
+ANCHOR = re.compile(r"<a\b[^>]*>", re.I)
+SITEMAP_URL_BLOCK = re.compile(r"<url>\s*<loc>[^<]*ahrefs_[^<]*</loc>.*?</url>\s*", re.S | re.I)
+LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
+INDEX_REDIRECT = "javadoc/IndexRedirectWriter"
+
+
+def find_report_dirs(staging: Path):
+    result = []
+    for root, dirs, _ in os.walk(staging):
+        for name in list(dirs):
+            if name in REPORT_DIRS:
+                result.append(Path(root) / name)
+                dirs.remove(name)
+    return sorted(result)
+
+
+def is_report_page(page: Path, staging: Path) -> bool:
+    try:
+        return any(parent.name in REPORT_DIRS for parent in page.relative_to(staging).parents)
+    except ValueError:
+        return False
+
+
+def canonical_href(html: str):
+    for tag in CANONICAL_TAG.findall(html):
+        match = HREF_ATTR.search(tag)
+        if match:
+            return match.group(1).strip()
+    return None
+
+
+def validate(staging: Path, site_url: str):
+    errors = []
+    site_url = site_url.rstrip("/")
+    origin = site_url + "/"
+
+    for sitemap in sorted(staging.glob("sitemap*.xml")):
+        raw = sitemap.read_text(encoding="utf-8")
+        cleaned = SITEMAP_URL_BLOCK.sub("", raw)
+        if cleaned != raw:
+            sitemap.write_text(cleaned, encoding="utf-8")
+            print(f"Cleaned Ahrefs verification URL from {sitemap.relative_to(staging)}")
+        for loc in LOC.findall(cleaned):
+            if "ahrefs_" in loc:
+                errors.append(f"{sitemap.relative_to(staging)} still lists verification URL {loc}")
+            if not loc.startswith(origin):
+                errors.append(f"{sitemap.relative_to(staging)} lists off-host URL {loc}")
+
+    report_pages = 0
+    enhanced_pages = 0
+    skin_pages = 0
+    report_dirs = find_report_dirs(staging)
+    for report_dir in report_dirs:
+        for page in sorted(report_dir.rglob("*.html")):
+            rel = page.relative_to(staging).as_posix()
+            html = page.read_text(encoding="utf-8", errors="replace")
+            report_pages += 1
+            canonical = canonical_href(html)
+            if not canonical:
+                errors.append(f"Missing canonical on report page {rel}")
+            elif canonical.startswith("http"):
+                if not canonical.startswith(origin):
+                    errors.append(f"Unexpected canonical host on {rel}: {canonical}")
+            else:
+                if not (page.name == "index.html" and INDEX_REDIRECT in html):
+                    errors.append(f"Relative canonical on {rel}: {canonical}")
+            has_marker = MARKER in html
+            if has_marker:
+                enhanced_pages += 1
+            elif not (page.name == "index.html" and INDEX_REDIRECT in html):
+                errors.append(f"Missing enhancement marker on report page {rel}")
+
+    if enhanced_pages and not (staging / "css" / "report.css").is_file():
+        errors.append("Enhanced report pages found but css/report.css is missing")
+
+    for page in sorted(staging.rglob("*.html")):
+        if is_report_page(page, staging) or page.name.startswith("ahrefs_"):
+            continue
+        html = page.read_text(encoding="utf-8", errors="replace")
+        skin_pages += 1
+        canonical = canonical_href(html)
+        if not canonical or not canonical.startswith(origin):
+            errors.append(f"Missing or non-absolute canonical on {page.relative_to(staging).as_posix()}: {canonical}")
+
+    report_hub_links = 0
+    for hub in sorted(staging.rglob("project-reports.html")):
+        html = hub.read_text(encoding="utf-8", errors="replace")
+        for tag in ANCHOR.findall(html):
+            match = HREF_ATTR.search(tag)
+            if not match:
+                continue
+            href = match.group(1).strip()
+            if not href or href.startswith(("#", "http:", "https:", "mailto:", "javascript:", "//")):
+                continue
+            report_hub_links += 1
+            target = (hub.parent / href.split("#", 1)[0].split("?", 1)[0]).resolve()
+            if not (target.is_file() or (target.is_dir() and (target / "index.html").is_file())):
+                errors.append(f"Broken report hub link in {hub.relative_to(staging).as_posix()}: {href}")
+            elif ".." in Path(href).parts and not str(target).startswith(str(staging.resolve())):
+                errors.append(f"Link escapes staging root in {hub.relative_to(staging).as_posix()}: {href}")
+
+    print(
+        f"Validated {skin_pages} skin pages, {report_pages} report pages "
+        f"({enhanced_pages} enhanced, {len(report_dirs)} report dirs), "
+        f"{report_hub_links} project-reports links, host {origin}"
+    )
+    return errors
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("Usage: validate-site.py <staging-dir> <site-url>", file=sys.stderr)
+        return 2
+    staging, site_url = Path(sys.argv[1]), sys.argv[2]
+    if not staging.is_dir():
+        print(f"Staging directory not found: {staging}", file=sys.stderr)
+        return 2
+    errors = validate(staging, site_url)
+    if errors:
+        print(f"FAILED with {len(errors)} error(s):", file=sys.stderr)
+        for error in errors:
+            print(f"  - {error}", file=sys.stderr)
+        return 1
+    print("Site validation passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
