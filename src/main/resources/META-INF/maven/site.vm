@@ -67,9 +67,15 @@
     </script>
 </head>
 #set( $bodyLayout = "layout-doc" )
-#if( ($project.artifactId == "office-stamper" || $project.artifactId == "engine" || $project.artifactId == "cli" || $project.artifactId == "excel-context" || $project.artifactId == "utils") && $docRenderingContext.doxiaSourcePath && $docRenderingContext.doxiaSourcePath.trim().endsWith("src/site/asciidoc/index.adoc") )
+## Landing layout is configured in site.xml with <custom><layout>landing|module</layout></custom>.
+#set( $layoutEl = $decoration.custom.getChild( 'layout' ) )
+#set( $landingLayout = "" )
+#if( $layoutEl )
+    #set( $landingLayout = $layoutEl.getValue().trim() )
+#end
+#if( ( $landingLayout == "landing" || $landingLayout == "module" ) && $docRenderingContext.doxiaSourcePath && $docRenderingContext.doxiaSourcePath.trim().endsWith("src/site/asciidoc/index.adoc") )
     #set( $bodyLayout = "layout-doc layout-landing" )
-    #if( $project.artifactId != "office-stamper" )
+    #if( $landingLayout == "module" )
         #set( $bodyLayout = "layout-doc layout-landing layout-landing--module" )
     #end
 #end
@@ -180,12 +186,21 @@ Z"/>
     <div class="home-grid">
         <article class="home-main post-content">
             $bodyContent
-            #if( $decoration.edit && $docRenderingContext.editable )
-                #set( $editUrl = $docRenderingContext.getDoxiaSourcePath( $decoration.edit ).replaceFirst(
-                    "\.git/", "/blob/main/" ) )
-                <div class="post-edit-link">
-                    <a href="$esc.xml($editUrl)">Edit this page</a>
-                </div>
+            #if( $docRenderingContext.editable )
+                #set( $editBase = $decoration.edit )
+                #if( ( !$editBase || $editBase == "" ) && $project.scm && $project.scm.connection )
+                    #set( $editBase = $project.scm.connection.replaceFirst( '^scm:git:', '' ) )
+                #end
+                #if( ( !$editBase || $editBase == "" ) && $project.scm && $project.scm.developerConnection )
+                    #set( $editBase = $project.scm.developerConnection.replaceFirst( '^scm:git:', '' ).replaceFirst( '^git@([^:]+):', 'https://$1/' ) )
+                #end
+                #if( $editBase && $editBase != "" )
+                    #set( $editUrl = $docRenderingContext.getDoxiaSourcePath( $editBase ).replaceFirst(
+                        "\.git/", "/blob/main/" ) )
+                    <div class="post-edit-link">
+                        <a href="$esc.xml($editUrl)">Edit this page</a>
+                    </div>
+                #end
             #end
         </article>
         <aside class="home-sidebar" aria-label="Sidebar">

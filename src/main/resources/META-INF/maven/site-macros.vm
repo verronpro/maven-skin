@@ -157,12 +157,11 @@
     #ecosystemMenu()
 #end
 
-## Optional link card for related sites. Configured in site.xml so the skin
-## carries no site-specific links:
+## Link card for related sites. Defaults to the Verron.pro ecosystem and can be
+## overridden per site.xml:
 ##   <custom><ecosystem><title>Ecosystem</title>
 ##     <link href="https://example.org/docs" label="Docs"/>
 ##   </ecosystem></custom>
-## Without the element the card is not rendered at all.
 #macro ( ecosystemMenu )
 #set ( $ecosystemEl = $decoration.custom.getChild( 'ecosystem' ) )
 #if ( $ecosystemEl )
@@ -189,19 +188,30 @@
     </ul>
 </nav>
 #end
+#else
+<nav class="card sidebar-menu" aria-label="Ecosystem">
+    <p class="sidebar-menu__title">Ecosystem</p>
+    <ul class="sidebar-nav">
+        <li><a class="externalLink" href="https://office-stamper.verron.pro">Office-stamper</a></li>
+        <li><a class="externalLink" href="https://asciidoc.verron.pro">AsciiDoc Tools</a></li>
+        <li><a class="externalLink" href="https://imageio.verron.pro">ImageIO Tools</a></li>
+        <li><a class="externalLink" href="https://maven-skin.verron.pro">Maven Skin</a></li>
+        <li><a class="externalLink" href="https://verron.pro/projects.html">All projects</a></li>
+    </ul>
+</nav>
 #end
 #end
 
-## Optional per-submodule search. Enable with <custom><search><enabled>true.
+## Per-site search. Enabled by default; opt out with <custom><search><enabled>false.
 ## search.json (blog-style [{title,url,description}]) is used when present;
 ## otherwise search.js builds the index from this site's sitemap.xml.
 #macro ( searchEnabled )
     #set( $searchEl = $decoration.custom.getChild( 'search' ) )
-    #set( $showSearch = false )
+    #set( $showSearch = true )
     #if( $searchEl )
         #set( $searchFlag = $searchEl.getChild( 'enabled' ) )
-        #if( !$searchFlag || $searchFlag.getValue() != "false" )
-            #set( $showSearch = true )
+        #if( $searchFlag && $searchFlag.getValue() == "false" )
+            #set( $showSearch = false )
         #end
     #end
 #end
@@ -226,11 +236,14 @@
     #end
 #end
 
-## "Last published / version" sidebar card — driven by site.xml's <publishDate/> and <version/>.
+## "Last published / version" sidebar card — shown by default; opt out with
+## <publishDate position="none"/> or <version position="none"/> in site.xml.
 #macro ( publishVersionCard )
-    #set ( $hasPublish = ( $decoration.publishDate && $decoration.publishDate.position && !$decoration.publishDate.position.equalsIgnoreCase(
+    #set ( $publishEl = $decoration.publishDate )
+    #set ( $versionEl = $decoration.version )
+    #set ( $hasPublish = ( !$publishEl || !$publishEl.position || !$publishEl.position.equalsIgnoreCase(
         "none" ) ) )
-    #set ( $hasVersion = ( $decoration.version && $decoration.version.position && !$decoration.version.position.equalsIgnoreCase(
+    #set ( $hasVersion = ( !$versionEl || !$versionEl.position || !$versionEl.position.equalsIgnoreCase(
         "none" ) ) )
     #if ( $hasPublish || $hasVersion )
         #if ( $publishDate )
@@ -330,6 +343,10 @@
     #end
     #if ( $gaId == "" && $decoration.googleAnalyticsAccountId && $decoration.googleAnalyticsAccountId != "" )
         #set ( $gaId = $decoration.googleAnalyticsAccountId )
+    #end
+    ## Shared Ahrefs analytics key used when no site-specific <analytics> block is set.
+    #if ( !$analyticsEl )
+        #set ( $ahrefsKey = "NrIzaPLzGmRdnukJ6UpIuA" )
     #end
     #if ( $gaId != "" || $ahrefsKey != "" )
     <div id="analytics-consent"
