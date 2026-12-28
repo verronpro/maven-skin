@@ -1,0 +1,28 @@
+= Contributing
+
+Source, issues and discussions are on https://github.com/verronpro/maven-skin[GitHub].
+
+== Building and testing
+
+[source,bash]
+----
+mvn clean install site site:stage
+----
+
+Java 25 and Maven 3.9+ are required. `install` is needed because the site plugin
+resolves the skin under development from the local repository.
+
+== Skin conventions
+
+* Design tokens live in `src/main/resources/css/tokens.css`; do not introduce
+  extra colours, gradients or shadows.
+* Velocity templates live under `src/main/resources/META-INF/maven/`; keep
+  project-specific names and links out of the templates, using defaults that
+  `site.xml` can override.
+* Generated report pages are styled by the companion `maven-skin-reports` plugin
+  in https://github.com/verronpro/verron-parent[verron-parent].
+
+== Reporting issues
+
+Use https://github.com/verronpro/maven-skin/issues[Issues] with a minimal `site.xml`
+and the generated HTML that demonstrates the problem.

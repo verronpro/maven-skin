@@ -1,0 +1,27 @@
+= Release Notes
+
+== 1.0.18
+
+* Configurable landing layout via `<custom><layout>landing|module</layout></custom>`
+  instead of hardcoded artifact identifiers in the template.
+* `<edit>` link derived automatically from POM `<scm>` when not set in `site.xml`;
+  version/last-published sidebar card, search and the ecosystem links are enabled
+  by default with per-site overrides.
+* Reusable `site-pages.yml` and `site-pitest.yml` workflows with report canonical
+  enforcement, sitemap hygiene and staged-site validation.
+* Companion `pro.verron:maven-skin-reports:1.0.1` adds sibling report links
+  (Javadoc, test Javadoc, JaCoCo, Pitest, Surefire) and shares skin tokens.
+* Configurable mobile documentation drawer, compact analytics-consent banner,
+  theme-aware browser chrome, focus rings and larger touch targets from 1.0.17.
+
+== 1.0.17
+
+* Removed `toc-styles.css` from the jar; styles consolidated in `stylesheet.css`.
+* Mobile sidebar drawer, editorial landing styling, consolidated type scale and
+  table tokens; `<theme-color>` follows the active light/dark theme.
+
+== 1.0.16
+
+* Shared design tokens (`tokens.css`) and responsive layout improvements.
+
+See https://github.com/verronpro/maven-skin/releases[GitHub Releases] for all tags.

@@ -1,0 +1,20 @@
+= About Maven Skin
+
+Maven Skin is a documentation skin for Maven sites, designed for AsciiDoc-first
+technical documentation. It provides light and dark themes from a single token
+file, responsive navigation, table-of-contents generation, privacy-aware analytics,
+SEO metadata and per-site search.
+
+The same skin is used across the https://verron.pro/projects.html[verron.pro
+projects] so their documentation shares one visual and structural language.
+
+== Author and license
+
+Maintained by Joseph Verron — https://verron.pro/about.html[About Me].
+Released under the MIT License.
+
+== Related projects
+
+* https://office-stamper.verron.pro[Office-stamper]
+* https://asciidoc.verron.pro[AsciiDoc Tools]
+* https://imageio.verron.pro[ImageIO Tools]
