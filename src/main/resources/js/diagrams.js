@@ -1,10 +1,12 @@
 /* Shared diagram enhancer — maven-skin & blog
- * Renders ```mermaid```, ```plantuml```, ```dot``` fenced code blocks and
- * AsciiDoc/Doxia <pre> diagram listings as diagrams.
- * Mermaid runs locally; PlantUML/Graphviz go to Kroki via deflate+base64url (Pako).
- * Click a rendered diagram to zoom.
+ * Renders ```mermaid```, ```plantuml``` and ```dot``` fenced code blocks and
+ * AsciiDoc/Doxia <pre> listings as SVG diagrams, entirely in the browser.
+ * Mermaid and @plantuml/core (with its bundled Viz.js) load only when needed.
+ * If an engine fails to load or render, the original source stays visible.
  *
- * Globals it expects (loaded ahead of this script): window.mermaid, window.pako.
+ * Host pages set window.diagramAssets = {vizUrl, themesUrl, plantumlUrl,
+ * vizIntegrity, themesIntegrity, plantumlIntegrity}; window.mermaid is loaded
+ * ahead of this script when Mermaid blocks are present.
  */
 (function () {
     'use strict';
@@ -17,9 +19,9 @@
             pattern: /^(?:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram(?:-v2)?\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|(?:block|xychart|sankey|architecture|packet|kanban|radar|treemap)-beta\b)/i
         },
         {type: 'plantuml', pattern: /^@startuml\b/i},
-        {type: 'dot', pattern: /^(?:strict\s+)?(?:digraph|graph)\s*\{/i}
+        {type: 'dot', pattern: /^(?:strict\s+)?(?:digraph|graph)(?:\s+(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_]*))?\s*\{/i}
     ];
-    var KROKI_MAP = {plantuml: 'plantuml', dot: 'graphviz'};
+    var ENGINE_TYPES = {plantuml: true, dot: true};
 
     function detectDiagramType(text) {
         var line = (text || '').trim();
@@ -33,6 +35,10 @@
         var element = document.createElement('div');
         element.className = className;
         return element;
+    }
+
+    function darkTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
     }
 
     function sourceText(container) {
@@ -56,6 +62,7 @@
         var srcCol = createDiagramElement('diagram-source');
         srcCol.appendChild(pre.cloneNode(true));
         var rendCol = createDiagramElement('diagram-render');
+        rendCol.hidden = true;
 
         grid.appendChild(srcCol);
         grid.appendChild(rendCol);
@@ -65,55 +72,84 @@
         return wrapper;
     }
 
-    function base64UrlEncode(bytes) {
-        let binary = '';
-        const len = bytes.byteLength;
-        for (let i = 0; i < len; i++) {
-            binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary)
-            .replaceAll('+', '-')
-            .replaceAll('/', '_')
-            .replace(/=+$/, '');
+    function unwrap(container) {
+        var pre = container.querySelector('.diagram-source > pre');
+        if (pre && container.parentNode) container.replaceWith(pre);
     }
 
-    function krokiBaseUrl() {
-        const base = window.krokiBaseUrl || 'https://kroki.io/';
-        return base.endsWith('/') ? base : base + '/';
+    var enginePromise = null;
+
+    function loadScript(url, integrity) {
+        return new Promise(function (resolve, reject) {
+            var script = document.createElement('script');
+            script.src = url;
+            script.async = true;
+            if (integrity) {
+                script.integrity = integrity;
+                script.crossOrigin = 'anonymous';
+            }
+            script.addEventListener('load', resolve);
+            script.addEventListener('error', function () {
+                reject(new Error('Failed to load ' + url));
+            });
+            document.head.appendChild(script);
+        });
     }
 
-    function renderKroki(container) {
-        if (!container) return;
-        const type = KROKI_MAP[container.dataset.diagramType];
-        const source = sourceText(container);
-        if (!type || !source) return;
-        let target = container.querySelector('.diagram-render');
-        try {
-            const deflated = window.pako ? window.pako.deflate(source, {level: 9}) : null;
-            if (!deflated) return;
-            const encoded = base64UrlEncode(deflated);
-            const img = document.createElement('img');
-            img.loading = 'lazy';
-            img.alt = (container.getAttribute('aria-label') || 'Diagram') + ' (rendered)';
-            img.src = krokiBaseUrl() + type + '/svg/' + encoded;
-            if (target) {
-                target.innerHTML = '';
-                target.appendChild(img);
-            }
-        } catch (e) {
-            if (target) {
-                const pre = document.createElement('pre');
-                pre.textContent = 'Failed to render diagram via Kroki: ' + (e && e.message ? e.message : e);
-                target.innerHTML = '';
-                target.appendChild(pre);
-            }
+    function importModule(url, integrity) {
+        if (!integrity) return import(url);
+        // Dynamic import() cannot verify SRI itself; fetch with integrity first.
+        return fetch(url, {integrity: integrity}).then(function (response) {
+            if (!response.ok) throw new Error('Failed to fetch ' + url + ': ' + response.status);
+            return response.text();
+        }).then(function (code) {
+            var blobUrl = URL.createObjectURL(new Blob([code], {type: 'text/javascript'}));
+            return import(blobUrl).finally(function () {
+                URL.revokeObjectURL(blobUrl);
+            });
+        });
+    }
+
+    function loadEngine() {
+        if (enginePromise) return enginePromise;
+        var assets = window.diagramAssets || {};
+        if (!assets.plantumlUrl) {
+            return Promise.reject(new Error('No PlantUML engine URL configured'));
         }
+        enginePromise = Promise.resolve()
+            .then(function () {
+                if (!assets.vizUrl) return null;
+                // Viz.js is optional for PlantUML (Smetana fallback), required for DOT.
+                return loadScript(assets.vizUrl, assets.vizIntegrity).catch(function () {
+                    return null;
+                });
+            })
+            .then(function () {
+                if (!assets.themesUrl) return null;
+                // Bundled !theme definitions are optional.
+                return loadScript(assets.themesUrl, assets.themesIntegrity).catch(function () {
+                    return null;
+                });
+            })
+            .then(function () {
+                return importModule(assets.plantumlUrl, assets.plantumlIntegrity);
+            })
+            .then(function (module) {
+                return {
+                    renderToString: module.renderToString,
+                    viz: window.PLANTUML_VIZ || window.Viz || null
+                };
+            })
+            .catch(function (error) {
+                enginePromise = null;
+                throw error;
+            });
+        return enginePromise;
     }
 
     function initializeMermaid() {
         if (!window.mermaid) return;
-        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-        window.mermaid.initialize({startOnLoad: false, theme: dark ? 'dark' : 'default'});
+        window.mermaid.initialize({startOnLoad: false, theme: darkTheme() ? 'dark' : 'default'});
     }
 
     function runMermaid() {
@@ -122,33 +158,74 @@
     }
 
     function renderMermaid(container) {
-        const source = sourceText(container);
-        if (!source || !window.mermaid) return;
-        const slot = createDiagramElement('mermaid');
+        var source = sourceText(container);
+        if (!source || !window.mermaid) return Promise.reject(new Error('Mermaid is not loaded'));
+        var slot = createDiagramElement('mermaid');
         slot.dataset.diagramSource = source;
         slot.textContent = source;
-        const target = container.querySelector('.diagram-render');
-        if (target) {
-            target.innerHTML = '';
-            target.appendChild(slot);
-            runMermaid();
-        }
-    }
-
-    function renderDiagram(container) {
-        const type = container.dataset.diagramType;
-        if (type === 'mermaid') renderMermaid(container);
-        else renderKroki(container);
-    }
-
-    document.addEventListener('themechange', function () {
-        initializeMermaid();
-        document.querySelectorAll('.diagram-render .mermaid').forEach(function (slot) {
-            if (slot.dataset.diagramSource) slot.textContent = slot.dataset.diagramSource;
-            slot.removeAttribute('data-processed');
-        });
+        var target = container.querySelector('.diagram-render');
+        target.innerHTML = '';
+        target.appendChild(slot);
+        target.hidden = false;
         runMermaid();
-    });
+        return Promise.resolve();
+    }
+
+    function renderPlantuml(container, engine) {
+        var source = sourceText(container);
+        if (!source || !engine || !engine.renderToString) {
+            return Promise.reject(new Error('PlantUML engine is not loaded'));
+        }
+        return new Promise(function (resolve, reject) {
+            engine.renderToString(
+                source.split(/\r\n|\r|\n/),
+                function (svg) {
+                    var target = container.querySelector('.diagram-render');
+                    if (target && container.isConnected) {
+                        target.innerHTML = svg;
+                        target.hidden = false;
+                    }
+                    resolve();
+                },
+                function (message) {
+                    reject(new Error(message || 'PlantUML render failed'));
+                },
+                {dark: darkTheme()}
+            );
+        });
+    }
+
+    function renderDot(container, engine) {
+        var source = sourceText(container);
+        if (!source || !engine.viz || !engine.viz.instance) {
+            return Promise.reject(new Error('Viz.js is not loaded'));
+        }
+        var dark = darkTheme();
+        // Viz.js default attributes only apply to nodes/edges built via its API,
+        // so theme defaults are injected into the DOT source (user settings win).
+        var defaults = dark
+            ? '  graph [bgcolor="none", color="#9aa0a6", fontcolor="#e8e8e8"];\n' +
+              '  node [color="#9aa0a6", fontcolor="#e8e8e8"];\n' +
+              '  edge [color="#9aa0a6"];\n'
+            : '  graph [bgcolor="none"];\n';
+        var themedSource = source.replace('{', '{\n' + defaults);
+        return engine.viz.instance().then(function (viz) {
+            var svg = viz.renderSVGElement(themedSource);
+            var target = container.querySelector('.diagram-render');
+            if (target && container.isConnected) {
+                target.innerHTML = '';
+                target.appendChild(svg);
+                target.hidden = false;
+            }
+        });
+    }
+
+    function renderEngineDiagram(container, engine) {
+        var fn = container.dataset.diagramType === 'dot' ? renderDot : renderPlantuml;
+        return fn(container, engine).catch(function () {
+            unwrap(container);
+        });
+    }
 
     function createZoomOverlay(contentEl) {
         const overlay = document.createElement('div');
@@ -165,27 +242,81 @@
         return overlay;
     }
 
+    function renderEngineInPlace() {
+        var containers = Array.prototype.slice.call(
+            document.querySelectorAll('.diagram[data-diagram-type="plantuml"], .diagram[data-diagram-type="dot"]')
+        );
+        if (!containers.length) return;
+        loadEngine().then(function (engine) {
+            return Promise.all(containers.map(function (container) {
+                return renderEngineDiagram(container, engine);
+            }));
+        }).catch(function () {
+            containers.forEach(unwrap);
+        });
+    }
+
+    document.addEventListener('themechange', function () {
+        initializeMermaid();
+        document.querySelectorAll('.diagram-render .mermaid').forEach(function (slot) {
+            if (slot.dataset.diagramSource) slot.textContent = slot.dataset.diagramSource;
+            slot.removeAttribute('data-processed');
+        });
+        runMermaid();
+        renderEngineInPlace();
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
         initializeMermaid();
 
-        // Fenced Markdown code blocks (blog-style), keeping the source visible.
-        document.querySelectorAll('pre > code').forEach(function (code) {
-            if (code.parentElement.closest('.diagram')) return;
-            const match = code.className.match(/language-([a-z0-9_-]+)/i);
-            const type = match && (match[1] === 'mermaid' || KROKI_MAP[match[1]])
-                ? match[1]
-                : detectDiagramType(code.textContent);
-            if (type) wrapPre(code.parentElement, type);
-        });
+        var mermaidBlocks = [];
+        var engineBlocks = [];
 
-        // Bare <pre> listings from Asciidoctor's Doxia module (maven-skin sites).
         document.querySelectorAll('pre').forEach(function (pre) {
             if (pre.closest('.diagram')) return;
-            const type = detectDiagramType(pre.textContent);
-            if (type) wrapPre(pre, type);
+            var code = pre.querySelector(':scope > code');
+            var match = code && code.className.match(/language-([a-z0-9_-]+)/i);
+            var lang = match && match[1];
+            var type = (lang === 'mermaid' || ENGINE_TYPES[lang])
+                ? lang
+                : detectDiagramType((code || pre).textContent);
+            if (type === 'mermaid') mermaidBlocks.push({pre: pre, type: type});
+            else if (ENGINE_TYPES[type]) engineBlocks.push({pre: pre, type: type});
         });
 
-        document.querySelectorAll('.diagram[data-diagram-type]').forEach(renderDiagram);
+        // Explicit markup from passthrough HTML is rendered in place.
+        var explicit = Array.prototype.slice.call(
+            document.querySelectorAll('.diagram[data-diagram-type]')
+        );
+        var explicitEngines = explicit.filter(function (container) {
+            return ENGINE_TYPES[container.dataset.diagramType];
+        });
+        explicit.forEach(function (container) {
+            if (container.dataset.diagramType === 'mermaid' && window.mermaid) {
+                renderMermaid(container).catch(function () { unwrap(container); });
+            }
+        });
+
+        // Mermaid is loaded statically on pages that need it; leave source text if absent.
+        mermaidBlocks.forEach(function (block) {
+            if (!window.mermaid) return;
+            var wrapper = wrapPre(block.pre, 'mermaid');
+            renderMermaid(wrapper).catch(function () { unwrap(wrapper); });
+        });
+
+        var wrapped = engineBlocks.map(function (block) {
+            return wrapPre(block.pre, block.type);
+        }).concat(explicitEngines);
+
+        if (wrapped.length) {
+            loadEngine().then(function (engine) {
+                return Promise.all(wrapped.map(function (container) {
+                    return renderEngineDiagram(container, engine);
+                }));
+            }).catch(function () {
+                wrapped.forEach(unwrap);
+            });
+        }
 
         document.body.addEventListener('click', function (e) {
             const target = e.target;

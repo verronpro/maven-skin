@@ -50,12 +50,11 @@
     #if( $pageDescription && $pageDescription != "" )
         <meta name="description" content="$esc.xml($pageDescription)"/>
     #end
-    ## Diagram rendering scripts — Mermaid + Pako (for Kroki).
-    ## Loaded only when the page contains a diagram marker, or when forced with
-    ## <custom><diagrams><enabled>true</enabled></custom> in site.xml.
+    ## Diagram rendering scripts — Mermaid + @plantuml/core (with Viz.js).
+    ## Loaded only when the page contains the matching diagram kind, or forced
+    ## with <custom><diagrams><enabled>true</enabled></custom> in site.xml.
     ## CDN URLs and SRI hashes are pinned. Overriding a URL clears its hash;
-    ## supply <mermaidIntegrity>/<pakoIntegrity> with the replacement URL.
-    ## Kroki base URL: <custom><diagrams><krokiUrl>https://...</krokiUrl>
+    ## supply <...Integrity> with the replacement URL.
     #set( $diagramsEl = $decoration.custom.getChild( 'diagrams' ) )
     #set( $diagramsEnabled = false )
     #if( $diagramsEl )
@@ -67,33 +66,47 @@
     ## Asciidoctor's Doxia module emits [mermaid] / [plantuml] / [dot] listings
     ## as <div><pre>...</pre></div> with no language class. Detect their opening
     ## line so diagrams.js enhances them like the blog's fenced Markdown blocks.
-    #if( !$diagramsEnabled && $bodyContent )
-        #set( $diagramSignature = '(?i:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|(?:block|xychart|sankey|architecture|packet|kanban|radar|treemap)-beta\b|@startuml\b|(?:strict\s+)?(?:digraph|graph)\s*\{)' )
+    #if( $bodyContent )
+        #set( $mermaidSignature = '(?i:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|(?:block|xychart|sankey|architecture|packet|kanban|radar|treemap)-beta\b)' )
+        #set( $engineSignature = '(?i:@startuml\b|(?:strict\s+)?(?:digraph|graph)(?:\s+(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_]*))?\s*\{)' )
+        #set( $hasMermaid = false )
+        #set( $hasEngine = false )
         #if( $bodyContent.contains( "language-mermaid" ) ||
-             $bodyContent.contains( "language-plantuml" ) ||
-             $bodyContent.contains( "language-dot" ) ||
-             $bodyContent.contains( "language-kroki" ) ||
              $bodyContent.contains( "data-diagram-type" ) ||
-             $bodyContent.matches( '(?s).*<pre[^>]*>\s*' + $diagramSignature + '.*' ) )
-            #set( $diagramsEnabled = true )
+             $bodyContent.matches( '(?s).*<pre[^>]*>\s*' + $mermaidSignature + '.*' ) )
+            #set( $hasMermaid = true )
+        #end
+        #if( $bodyContent.contains( "language-plantuml" ) ||
+             $bodyContent.contains( "language-dot" ) ||
+             $bodyContent.matches( '(?s).*<pre[^>]*>\s*' + $engineSignature + '.*' ) )
+            #set( $hasEngine = true )
         #end
     #end
     #if( $diagramsEl )
         #set( $disabledEl = $diagramsEl.getChild( 'enabled' ) )
         #if( $disabledEl && $disabledEl.getValue() == "false" )
             #set( $diagramsEnabled = false )
+            #set( $hasMermaid = false )
+            #set( $hasEngine = false )
         #end
     #end
-    #if( $diagramsEnabled )
+    #if( $diagramsEnabled || $hasMermaid || $hasEngine )
         #set( $mermaidUrl =
             "https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.5/mermaid.min.js" )
         #set( $mermaidSri =
             "sha512-7SJzy4WB61SRKbh/u+T/CKHGhHOKLNq7fE70no9WP5xt7xvRlBzBcNtaa8AB2Uw0Ru6uthVcBbJksHMPIQ40wQ==" )
-        #set( $pakoUrl =
-            "https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js" )
-        #set( $pakoSri =
-            "sha512-g2TeAWw5GPnX7z0Kn8nFbYfeHcvAu/tx6d6mrLe/90mkCxO+RcptyYpksUz35EO337F83bZwcmUyHiHamspkfg==" )
-        #set( $krokiUrl = "https://kroki.io/" )
+        #set( $vizUrl =
+            "https://cdn.jsdelivr.net/npm/@plantuml/core@1.2026.10/viz-global.js" )
+        #set( $vizSri =
+            "sha512-+RLk9J/xKkjK8SxLxOLVUKnoOTMCDg2j48So2vPQLB2WgVwdLPfLnoiQstCTFutb7lDqIHyERssqwYDXYm7Wrg==" )
+        #set( $themesUrl =
+            "https://cdn.jsdelivr.net/npm/@plantuml/core@1.2026.10/themes.js" )
+        #set( $themesSri =
+            "sha512-X8f72lfcPhX+ewS9lnUt7WY+kWeug3FdGT5eimraxG6k9N6oaRvvLm8EecOZnBlucsmW805J6N2JdpE72zti1A==" )
+        #set( $plantumlUrl =
+            "https://cdn.jsdelivr.net/npm/@plantuml/core@1.2026.10/plantuml.js" )
+        #set( $plantumlSri =
+            "sha512-slit311klG7BHB4skR8HEtlb8784Mjf0wXa39wi9sOnwrjkXS57r61ITIChilrrXQX3nrlaF7CBCh4AAgmmikA==" )
         #if( $diagramsEl )
             #set( $mUrl = $diagramsEl.getChild( 'mermaidUrl' ) )
             #if( $mUrl ) #set( $mermaidUrl = $mUrl.getValue() ) #end
@@ -103,23 +116,36 @@
             #elseif( $mUrl )
                 #set( $mermaidSri = "" )
             #end
-            #set( $pUrl = $diagramsEl.getChild( 'pakoUrl' ) )
-            #if( $pUrl ) #set( $pakoUrl = $pUrl.getValue() ) #end
-            #set( $pSri = $diagramsEl.getChild( 'pakoIntegrity' ) )
-            #if( $pSri )
-                #set( $pakoSri = $pSri.getValue() )
-            #elseif( $pUrl )
-                #set( $pakoSri = "" )
+            #set( $vUrl = $diagramsEl.getChild( 'vizUrl' ) )
+            #if( $vUrl ) #set( $vizUrl = $vUrl.getValue() ) #end
+            #set( $vSri = $diagramsEl.getChild( 'vizIntegrity' ) )
+            #if( $vSri )
+                #set( $vizSri = $vSri.getValue() )
+            #elseif( $vUrl )
+                #set( $vizSri = "" )
             #end
-            #set( $kUrl = $diagramsEl.getChild( 'krokiUrl' ) )
-            #if( $kUrl ) #set( $krokiUrl = $kUrl.getValue() ) #end
+            #set( $tUrl = $diagramsEl.getChild( 'themesUrl' ) )
+            #if( $tUrl ) #set( $themesUrl = $tUrl.getValue() ) #end
+            #set( $tSri = $diagramsEl.getChild( 'themesIntegrity' ) )
+            #if( $tSri )
+                #set( $themesSri = $tSri.getValue() )
+            #elseif( $tUrl )
+                #set( $themesSri = "" )
+            #end
+            #set( $pUrl = $diagramsEl.getChild( 'plantumlUrl' ) )
+            #if( $pUrl ) #set( $plantumlUrl = $pUrl.getValue() ) #end
+            #set( $pSri = $diagramsEl.getChild( 'plantumlIntegrity' ) )
+            #if( $pSri )
+                #set( $plantumlSri = $pSri.getValue() )
+            #elseif( $pUrl )
+                #set( $plantumlSri = "" )
+            #end
         #end
-        #if ( !$krokiUrl.endsWith( "/" ) ) #set( $krokiUrl = $krokiUrl + "/" ) #end
-    <script>window.krokiBaseUrl = "$esc.xml($krokiUrl)";</script>
+        #if( $diagramsEnabled || $hasMermaid )
     <script defer src="$mermaidUrl"
             integrity="$mermaidSri" crossorigin="anonymous"></script>
-    <script defer src="$pakoUrl"
-            integrity="$pakoSri" crossorigin="anonymous"></script>
+        #end
+    <script>window.diagramAssets = {vizUrl: "$esc.xml($vizUrl)", themesUrl: "$esc.xml($themesUrl)", plantumlUrl: "$esc.xml($plantumlUrl)", vizIntegrity: "$vizSri", themesIntegrity: "$themesSri", plantumlIntegrity: "$plantumlSri"};</script>
     <script defer src="$relativePath/js/diagrams.js"></script>
     #end
     <script defer src="$relativePath/js/toc-generator.js"></script>
