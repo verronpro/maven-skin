@@ -68,7 +68,7 @@
     ## line so diagrams.js enhances them like the blog's fenced Markdown blocks.
     #if( $bodyContent )
         #set( $mermaidSignature = '(?i:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|(?:block|xychart|sankey|architecture|packet|kanban|radar|treemap)-beta\b)' )
-        #set( $engineSignature = '(?i:@startuml\b|(?:strict\s+)?(?:digraph|graph)(?:\s+(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_]*))?\s*\{)' )
+        #set( $engineSignature = '(?i:@start(?:uml|gantt|salt|mindmap|wbs|nwdiag|ditaa)\b|(?:strict\s+)?(?:digraph|graph)(?:\s+(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_]*))?\s*\{)' )
         #set( $hasMermaid = false )
         #set( $hasEngine = false )
         #if( $bodyContent.contains( "language-mermaid" ) ||
