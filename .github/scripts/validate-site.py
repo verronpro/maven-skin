@@ -2,8 +2,9 @@
 """Validate a staged Maven site before GitHub Pages deployment.
 
 Checks canonical links and report enhancement markers on generated reports,
-absolute canonical links on skin-rendered pages, sitemap hygiene (no Ahrefs
-verification file, no off-host URLs) and internal links in project-reports.html.
+absolute canonical links on skin-rendered pages, curated sitemaps (no Ahrefs
+verification file, no generated project-info pages, no off-host URLs) and
+internal links in project-reports.html.
 
 Usage: python3 validate-site.py <staging-dir> <site-url>
 """
@@ -11,14 +12,37 @@ Usage: python3 validate-site.py <staging-dir> <site-url>
 import os
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
 REPORT_DIRS = {"apidocs", "testapidocs", "jacoco", "pitest"}
+# Auto-generated Maven project-info pages and root Surefire report are reachable
+# from project-reports.html but should not be promoted in search sitemaps.
+GENERATED_SITEMAP_PAGES = {
+    "ci-management.html",
+    "dependency-convergence.html",
+    "dependency-info.html",
+    "dependency-management.html",
+    "dependencies.html",
+    "distribution-management.html",
+    "issue-management.html",
+    "licenses.html",
+    "mailing-lists.html",
+    "modules.html",
+    "plugin-management.html",
+    "plugins.html",
+    "project-info.html",
+    "scm.html",
+    "sitemap.html",
+    "summary.html",
+    "surefire.html",
+    "team.html",
+}
 MARKER = 'data-verron-reports="enhanced"'
 CANONICAL_TAG = re.compile(r"<link[^>]*\brel\s*=\s*[\"']?canonical[\"']?[^>]*>", re.I)
 HREF_ATTR = re.compile(r"\bhref\s*=\s*[\"']([^\"']*)[\"']", re.I)
 ANCHOR = re.compile(r"<a\b[^>]*>", re.I)
-SITEMAP_URL_BLOCK = re.compile(r"<url>\s*<loc>[^<]*ahrefs_[^<]*</loc>.*?</url>\s*", re.S | re.I)
+SITEMAP_URL_BLOCK = re.compile(r"<url>\s*<loc>([^<]+)</loc>.*?</url>\s*", re.S | re.I)
 LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
 INDEX_REDIRECT = "javadoc/IndexRedirectWriter"
 
@@ -55,10 +79,26 @@ def validate(staging: Path, site_url: str):
 
     for sitemap in sorted(staging.glob("sitemap*.xml")):
         raw = sitemap.read_text(encoding="utf-8")
-        cleaned = SITEMAP_URL_BLOCK.sub("", raw)
+        removed = []
+
+        def curate(match):
+            loc = match.group(1).strip()
+            path = PurePosixPath(urlsplit(loc).path)
+            name = path.name.lower()
+            excluded = (
+                name.startswith("ahrefs_")
+                or name in GENERATED_SITEMAP_PAGES
+                or any(part in REPORT_DIRS for part in path.parts)
+            )
+            if excluded:
+                removed.append(path.as_posix())
+                return ""
+            return match.group(0)
+
+        cleaned = SITEMAP_URL_BLOCK.sub(curate, raw)
         if cleaned != raw:
             sitemap.write_text(cleaned, encoding="utf-8")
-            print(f"Cleaned Ahrefs verification URL from {sitemap.relative_to(staging)}")
+            print(f"Curated {len(removed)} URL(s) from {sitemap.relative_to(staging)}")
         for loc in LOC.findall(cleaned):
             if "ahrefs_" in loc:
                 errors.append(f"{sitemap.relative_to(staging)} still lists verification URL {loc}")
