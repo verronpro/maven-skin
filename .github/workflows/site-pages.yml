@@ -59,37 +59,37 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Preserve live Pitest report
-        if: inputs.pitest == 'preserve'
-        env:
-          SITE_HOST: ${{ inputs.host }}
-        run: |
-          wget --no-verbose --mirror --no-parent --no-host-directories \
-            --directory-prefix=.pitest-live --tries=2 --timeout=20 \
-            "https://${SITE_HOST}/pitest/" || echo "No existing live Pitest report found"
-
-      # Keep build, site generation and staging in one Maven invocation:
-      # maven-skin uses itself as its own skin, so a separate `mvn site` process
-      # resolves target/classes as a skin ZIP and fails with "(Is a directory)".
-      - name: Build, test, generate and stage site
+      # maven-skin uses itself as its own skin: a separate `mvn site` process
+      # would resolve target/classes as a skin ZIP and fail with "(Is a directory)".
+      # Consumers keep two invocations so -Pmut is active only during verify,
+      # not during site generation on POM-packaged root modules.
+      - name: Build and test
         env:
           MAVEN_OPTS: >-
             -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false
             -Dmaven.wagon.httpconnectionManager.ttlSeconds=120
         run: |
-          GOAL="verify"
-          if [ "${{ inputs.build_mode }}" = "install" ]; then GOAL="install"; fi
-          PROFILE=""
-          if [ "${{ inputs.pitest }}" = "always" ]; then PROFILE="-Pmut"; fi
-          mvn -B -ntp clean "$GOAL" $PROFILE site site:stage
-
-      - name: Restore live Pitest report
-        if: inputs.pitest == 'preserve'
-        run: |
-          if [ -d .pitest-live/pitest ]; then
-            mkdir -p target/staging/pitest
-            cp -R .pitest-live/pitest/. target/staging/pitest/
+          if [ "${{ inputs.build_mode }}" = "install" ]; then
+            mvn -B -ntp clean install site site:stage
+          else
+            PROFILE=""
+            if [ "${{ inputs.pitest }}" = "always" ]; then PROFILE="-Pmut"; fi
+            mvn -B -ntp clean verify $PROFILE
           fi
+
+      - name: Preserve live Pitest report
+        if: inputs.pitest == 'preserve' && inputs.build_mode != 'install'
+        env:
+          SITE_HOST: ${{ inputs.host }}
+        run: |
+          mkdir -p target/site/pitest
+          wget --no-verbose --mirror --no-parent --no-host-directories \
+            --directory-prefix=target/site --tries=2 --timeout=20 \
+            "https://${SITE_HOST}/pitest/" || echo "No existing live Pitest report found"
+
+      - name: Generate and stage site
+        if: inputs.build_mode != 'install'
+        run: mvn -B -ntp site site:stage
 
       - name: Enhance generated report pages
         env:
