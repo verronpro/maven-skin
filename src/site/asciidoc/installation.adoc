@@ -154,6 +154,9 @@ structured-data publisher, the first `<developer>` supplies the article author,
 
 | `analytics/googleAnalyticsId`, `analytics/ahrefsKey`
 | Enable the consent-gated analytics loader; nothing is injected before the visitor agrees. The choice is saved in a 12-month `analytics-consent` cookie, shared across `*.verron.pro` sites (other hosts get a host-only cookie). Override the scope or lifetime with `data-cookie-domain` or `data-cookie-max-age` on `#analytics-consent`.
+
+| `diagrams/enabled`, `diagrams/krokiUrl`, `diagrams/mermaidUrl`, `diagrams/pakoUrl`
+| Diagram scripts load automatically on pages with Mermaid, PlantUML or DOT listings; set `enabled=false` to opt out or `true` to force them on every page. Override `krokiUrl` for a self-hosted Kroki instance, or the Mermaid/Pako URLs (with matching `mermaidIntegrity`/`pakoIntegrity`) to self-host those too.
 |===
 
 

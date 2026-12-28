@@ -50,22 +50,78 @@
     #if( $pageDescription && $pageDescription != "" )
         <meta name="description" content="$esc.xml($pageDescription)"/>
     #end
-    ## Asciidoctor's Doxia module emits diagram listings as <div><pre>...</pre></div>
-    ## with no language class. Tag them so #diagramScripts() and diagrams.js treat
-    ## them like the blog's fenced ```mermaid / ```plantuml / ```dot blocks.
-    #if ( $bodyContent )
-        #set( $mermaidSignatures = '(?i:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram-v2\b|stateDiagram\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|block-beta\b|xychart-beta\b|sankey-beta\b|architecture-beta\b|packet-beta\b|kanban\b|radar-beta\b|treemap-beta\b)' )
-        #set( $bodyContent = $bodyContent.replaceAll(
-            '(?s)<div>\s*<pre[^>]*>(' + $mermaidSignatures + '.*?)</pre>\s*</div>',
-            '<div><pre><code class="language-mermaid">$1</code></pre></div>' ) )
-        #set( $bodyContent = $bodyContent.replaceAll(
-            '(?s)<div>\s*<pre[^>]*>((?i:@startuml\b).*?)</pre>\s*</div>',
-            '<div><pre><code class="language-plantuml">$1</code></pre></div>' ) )
-        #set( $bodyContent = $bodyContent.replaceAll(
-            '(?s)<div>\s*<pre[^>]*>((?i:(?:strict\s+)?(?:digraph|graph)\s*\{).*?)</pre>\s*</div>',
-            '<div><pre><code class="language-dot">$1</code></pre></div>' ) )
+    ## Diagram rendering scripts — Mermaid + Pako (for Kroki).
+    ## Loaded only when the page contains a diagram marker, or when forced with
+    ## <custom><diagrams><enabled>true</enabled></custom> in site.xml.
+    ## CDN URLs and SRI hashes are pinned. Overriding a URL clears its hash;
+    ## supply <mermaidIntegrity>/<pakoIntegrity> with the replacement URL.
+    ## Kroki base URL: <custom><diagrams><krokiUrl>https://...</krokiUrl>
+    #set( $diagramsEl = $decoration.custom.getChild( 'diagrams' ) )
+    #set( $diagramsEnabled = false )
+    #if( $diagramsEl )
+        #set( $enabledEl = $diagramsEl.getChild( 'enabled' ) )
+        #if( $enabledEl && $enabledEl.getValue() == "true" )
+            #set( $diagramsEnabled = true )
+        #end
     #end
-    #diagramScripts( $bodyContent )
+    ## Asciidoctor's Doxia module emits [mermaid] / [plantuml] / [dot] listings
+    ## as <div><pre>...</pre></div> with no language class. Detect their opening
+    ## line so diagrams.js enhances them like the blog's fenced Markdown blocks.
+    #if( !$diagramsEnabled && $bodyContent )
+        #set( $diagramSignature = '(?i:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|(?:block|xychart|sankey|architecture|packet|kanban|radar|treemap)-beta\b|@startuml\b|(?:strict\s+)?(?:digraph|graph)\s*\{)' )
+        #if( $bodyContent.contains( "language-mermaid" ) ||
+             $bodyContent.contains( "language-plantuml" ) ||
+             $bodyContent.contains( "language-dot" ) ||
+             $bodyContent.contains( "language-kroki" ) ||
+             $bodyContent.contains( "data-diagram-type" ) ||
+             $bodyContent.matches( '(?s).*<pre[^>]*>\s*' + $diagramSignature + '.*' ) )
+            #set( $diagramsEnabled = true )
+        #end
+    #end
+    #if( $diagramsEl )
+        #set( $disabledEl = $diagramsEl.getChild( 'enabled' ) )
+        #if( $disabledEl && $disabledEl.getValue() == "false" )
+            #set( $diagramsEnabled = false )
+        #end
+    #end
+    #if( $diagramsEnabled )
+        #set( $mermaidUrl =
+            "https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.5/mermaid.min.js" )
+        #set( $mermaidSri =
+            "sha512-7SJzy4WB61SRKbh/u+T/CKHGhHOKLNq7fE70no9WP5xt7xvRlBzBcNtaa8AB2Uw0Ru6uthVcBbJksHMPIQ40wQ==" )
+        #set( $pakoUrl =
+            "https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js" )
+        #set( $pakoSri =
+            "sha512-g2TeAWw5GPnX7z0Kn8nFbYfeHcvAu/tx6d6mrLe/90mkCxO+RcptyYpksUz35EO337F83bZwcmUyHiHamspkfg==" )
+        #set( $krokiUrl = "https://kroki.io/" )
+        #if( $diagramsEl )
+            #set( $mUrl = $diagramsEl.getChild( 'mermaidUrl' ) )
+            #if( $mUrl ) #set( $mermaidUrl = $mUrl.getValue() ) #end
+            #set( $mSri = $diagramsEl.getChild( 'mermaidIntegrity' ) )
+            #if( $mSri )
+                #set( $mermaidSri = $mSri.getValue() )
+            #elseif( $mUrl )
+                #set( $mermaidSri = "" )
+            #end
+            #set( $pUrl = $diagramsEl.getChild( 'pakoUrl' ) )
+            #if( $pUrl ) #set( $pakoUrl = $pUrl.getValue() ) #end
+            #set( $pSri = $diagramsEl.getChild( 'pakoIntegrity' ) )
+            #if( $pSri )
+                #set( $pakoSri = $pSri.getValue() )
+            #elseif( $pUrl )
+                #set( $pakoSri = "" )
+            #end
+            #set( $kUrl = $diagramsEl.getChild( 'krokiUrl' ) )
+            #if( $kUrl ) #set( $krokiUrl = $kUrl.getValue() ) #end
+        #end
+        #if ( !$krokiUrl.endsWith( "/" ) ) #set( $krokiUrl = $krokiUrl + "/" ) #end
+    <script>window.krokiBaseUrl = "$esc.xml($krokiUrl)";</script>
+    <script defer src="$mermaidUrl"
+            integrity="$mermaidSri" crossorigin="anonymous"></script>
+    <script defer src="$pakoUrl"
+            integrity="$pakoSri" crossorigin="anonymous"></script>
+    <script defer src="$relativePath/js/diagrams.js"></script>
+    #end
     <script defer src="$relativePath/js/toc-generator.js"></script>
     <script defer src="$relativePath/js/code-copy.js"></script>
     #searchScripts()

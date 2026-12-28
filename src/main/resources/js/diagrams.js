@@ -1,30 +1,61 @@
-/* maven-skin — diagrams.js
- * Renders ```mermaid```, ```plantuml```, ```dot``` fenced code blocks as diagrams.
+/* Shared diagram enhancer — maven-skin & blog
+ * Renders ```mermaid```, ```plantuml```, ```dot``` fenced code blocks and
+ * AsciiDoc/Doxia <pre> diagram listings as diagrams.
  * Mermaid runs locally; PlantUML/Graphviz go to Kroki via deflate+base64url (Pako).
  * Click a rendered diagram to zoom.
  *
  * Globals it expects (loaded ahead of this script): window.mermaid, window.pako.
  */
 (function () {
+    'use strict';
+
+    // Opening-line signatures for bare <pre> blocks emitted by Asciidoctor's
+    // Doxia module, which drops the language class of verbatim listings.
+    var SIGNATURES = [
+        {
+            type: 'mermaid',
+            pattern: /^(?:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram(?:-v2)?\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|(?:block|xychart|sankey|architecture|packet|kanban|radar|treemap)-beta\b)/i
+        },
+        {type: 'plantuml', pattern: /^@startuml\b/i},
+        {type: 'dot', pattern: /^(?:strict\s+)?(?:digraph|graph)\s*\{/i}
+    ];
+    var KROKI_MAP = {plantuml: 'plantuml', dot: 'graphviz'};
+
+    function detectDiagramType(text) {
+        var line = (text || '').trim();
+        for (var i = 0; i < SIGNATURES.length; i++) {
+            if (SIGNATURES[i].pattern.test(line)) return SIGNATURES[i].type;
+        }
+        return null;
+    }
+
     function createDiagramElement(className) {
-        const element = document.createElement('div');
+        var element = document.createElement('div');
         element.className = className;
         return element;
     }
 
-    function wrapCodeInDiagramContainer(code, krokiMap, lang) {
-        const pre = code.parentElement;
+    function sourceText(container) {
+        var source = container.querySelector('.diagram-source');
+        if (!source) return '';
+        var clone = source.cloneNode(true);
+        clone.querySelectorAll('.copy-code').forEach(function (button) {
+            button.remove();
+        });
+        var code = clone.querySelector('code');
+        return (code || clone).textContent;
+    }
+
+    function wrapPre(pre, type) {
         if (!pre || pre.closest('.diagram')) return null;
 
-        const wrapper = createDiagramElement('diagram');
-        wrapper.dataset.diagramType = krokiMap[lang];
+        var wrapper = createDiagramElement('diagram');
+        wrapper.dataset.diagramType = type;
 
-        const grid = createDiagramElement('diagram-grid');
-
-        const srcCol = createDiagramElement('diagram-source');
+        var grid = createDiagramElement('diagram-grid');
+        var srcCol = createDiagramElement('diagram-source');
         srcCol.appendChild(pre.cloneNode(true));
-
-        const rendCol = createDiagramElement('diagram-render');
+        var rendCol = createDiagramElement('diagram-render');
 
         grid.appendChild(srcCol);
         grid.appendChild(rendCol);
@@ -53,11 +84,10 @@
 
     function renderKroki(container) {
         if (!container) return;
-        const type = container.dataset.diagramType;
-        const codeEl = container.querySelector('.diagram-source code');
-        if (!type || !codeEl) return;
-        const source = codeEl.textContent;
-        let target;
+        const type = KROKI_MAP[container.dataset.diagramType];
+        const source = sourceText(container);
+        if (!type || !source) return;
+        let target = container.querySelector('.diagram-render');
         try {
             const deflated = window.pako ? window.pako.deflate(source, {level: 9}) : null;
             if (!deflated) return;
@@ -66,13 +96,11 @@
             img.loading = 'lazy';
             img.alt = (container.getAttribute('aria-label') || 'Diagram') + ' (rendered)';
             img.src = krokiBaseUrl() + type + '/svg/' + encoded;
-            target = container.querySelector('.diagram-render');
             if (target) {
                 target.innerHTML = '';
                 target.appendChild(img);
             }
         } catch (e) {
-            target = container.querySelector('.diagram-render');
             if (target) {
                 const pre = document.createElement('pre');
                 pre.textContent = 'Failed to render diagram via Kroki: ' + (e && e.message ? e.message : e);
@@ -94,18 +122,23 @@
     }
 
     function renderMermaid(container) {
-        const codeEl = container.querySelector('.diagram-source code');
-        if (!codeEl || !window.mermaid) return;
-        const slot = document.createElement('div');
-        slot.className = 'mermaid';
-        slot.dataset.diagramSource = codeEl.textContent;
-        slot.textContent = codeEl.textContent;
+        const source = sourceText(container);
+        if (!source || !window.mermaid) return;
+        const slot = createDiagramElement('mermaid');
+        slot.dataset.diagramSource = source;
+        slot.textContent = source;
         const target = container.querySelector('.diagram-render');
         if (target) {
             target.innerHTML = '';
             target.appendChild(slot);
             runMermaid();
         }
+    }
+
+    function renderDiagram(container) {
+        const type = container.dataset.diagramType;
+        if (type === 'mermaid') renderMermaid(container);
+        else renderKroki(container);
     }
 
     document.addEventListener('themechange', function () {
@@ -135,46 +168,24 @@
     document.addEventListener('DOMContentLoaded', function () {
         initializeMermaid();
 
-        document.querySelectorAll('.diagram[data-diagram-type]').forEach(function (container) {
-            const type = container.dataset.diagramType;
-            if (type === 'mermaid') {
-                renderMermaid(container);
-            } else {
-                renderKroki(container);
-            }
+        // Fenced Markdown code blocks (blog-style), keeping the source visible.
+        document.querySelectorAll('pre > code').forEach(function (code) {
+            if (code.parentElement.closest('.diagram')) return;
+            const match = code.className.match(/language-([a-z0-9_-]+)/i);
+            const type = match && (match[1] === 'mermaid' || KROKI_MAP[match[1]])
+                ? match[1]
+                : detectDiagramType(code.textContent);
+            if (type) wrapPre(code.parentElement, type);
         });
 
-        document.querySelectorAll('pre > code.language-mermaid').forEach(function (code) {
-            const pre = code.parentElement;
+        // Bare <pre> listings from Asciidoctor's Doxia module (maven-skin sites).
+        document.querySelectorAll('pre').forEach(function (pre) {
             if (pre.closest('.diagram')) return;
-            const wrapper = document.createElement('div');
-            wrapper.className = 'diagram';
-            wrapper.dataset.diagramType = 'mermaid';
-
-            const grid = document.createElement('div');
-            grid.className = 'diagram-grid';
-            const srcCol = document.createElement('div');
-            srcCol.className = 'diagram-source';
-            srcCol.appendChild(pre.cloneNode(true));
-            const rendCol = document.createElement('div');
-            rendCol.className = 'diagram-render';
-
-            grid.appendChild(srcCol);
-            grid.appendChild(rendCol);
-            wrapper.appendChild(grid);
-            pre.replaceWith(wrapper);
-            renderMermaid(wrapper);
+            const type = detectDiagramType(pre.textContent);
+            if (type) wrapPre(pre, type);
         });
 
-        const krokiMap = {plantuml: 'plantuml', dot: 'graphviz'};
-        Object.keys(krokiMap).forEach(function (lang) {
-            document.querySelectorAll('.language-' + lang + ' div > pre > code').forEach(function (code) {
-                renderKroki(wrapCodeInDiagramContainer(code, krokiMap, lang));
-            });
-            document.querySelectorAll('pre > code.language-' + lang).forEach(function (code) {
-                renderKroki(wrapCodeInDiagramContainer(code, krokiMap, lang));
-            });
-        });
+        document.querySelectorAll('.diagram[data-diagram-type]').forEach(renderDiagram);
 
         document.body.addEventListener('click', function (e) {
             const target = e.target;
