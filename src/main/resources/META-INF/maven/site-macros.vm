@@ -365,7 +365,7 @@
 ## CDN URLs and SRI hashes are pinned. Overriding a URL clears its hash;
 ## supply <mermaidIntegrity>/<pakoIntegrity> with the replacement URL.
 ## Kroki base URL: <custom><diagrams><krokiUrl>https://...</krokiUrl>
-#macro ( diagramScripts )
+#macro ( diagramScripts $body )
     #set( $diagramsEl = $decoration.custom.getChild( 'diagrams' ) )
     #set( $diagramsEnabled = false )
     #if( $diagramsEl )
@@ -374,12 +374,13 @@
             #set( $diagramsEnabled = true )
         #end
     #end
-    #if( !$diagramsEnabled && $bodyContent )
+    #if( !$diagramsEnabled && $body )
         #set( $hasDiagram = false )
-        #if( $bodyContent.contains( "language-mermaid" ) ||
-             $bodyContent.contains( "language-plantuml" ) ||
-             $bodyContent.contains( "language-kroki" ) ||
-             $bodyContent.contains( "data-diagram-type" ) )
+        #if( $body.contains( "language-mermaid" ) ||
+             $body.contains( "language-plantuml" ) ||
+             $body.contains( "language-dot" ) ||
+             $body.contains( "language-kroki" ) ||
+             $body.contains( "data-diagram-type" ) )
             #set( $hasDiagram = true )
         #end
         #if ( $hasDiagram ) #set( $diagramsEnabled = true ) #end

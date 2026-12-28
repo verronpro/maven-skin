@@ -50,7 +50,22 @@
     #if( $pageDescription && $pageDescription != "" )
         <meta name="description" content="$esc.xml($pageDescription)"/>
     #end
-    #diagramScripts()
+    ## Asciidoctor's Doxia module emits diagram listings as <div><pre>...</pre></div>
+    ## with no language class. Tag them so #diagramScripts() and diagrams.js treat
+    ## them like the blog's fenced ```mermaid / ```plantuml / ```dot blocks.
+    #if ( $bodyContent )
+        #set( $mermaidSignatures = '(?i:%%\{init:|graph\b|flowchart\b|sequenceDiagram\b|classDiagram\b|stateDiagram-v2\b|stateDiagram\b|erDiagram\b|gantt\b|pie\b|gitGraph\b|mindmap\b|timeline\b|journey\b|C4\w+\b|requirementDiagram\b|block-beta\b|xychart-beta\b|sankey-beta\b|architecture-beta\b|packet-beta\b|kanban\b|radar-beta\b|treemap-beta\b)' )
+        #set( $bodyContent = $bodyContent.replaceAll(
+            '(?s)<div>\s*<pre[^>]*>(' + $mermaidSignatures + '.*?)</pre>\s*</div>',
+            '<div><pre><code class="language-mermaid">$1</code></pre></div>' ) )
+        #set( $bodyContent = $bodyContent.replaceAll(
+            '(?s)<div>\s*<pre[^>]*>((?i:@startuml\b).*?)</pre>\s*</div>',
+            '<div><pre><code class="language-plantuml">$1</code></pre></div>' ) )
+        #set( $bodyContent = $bodyContent.replaceAll(
+            '(?s)<div>\s*<pre[^>]*>((?i:(?:strict\s+)?(?:digraph|graph)\s*\{).*?)</pre>\s*</div>',
+            '<div><pre><code class="language-dot">$1</code></pre></div>' ) )
+    #end
+    #diagramScripts( $bodyContent )
     <script defer src="$relativePath/js/toc-generator.js"></script>
     <script defer src="$relativePath/js/code-copy.js"></script>
     #searchScripts()

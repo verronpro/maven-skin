@@ -1,5 +1,11 @@
 = Release Notes
 
+== 1.0.19
+
+* Persist the analytics-consent decision in a 12-month cookie shared across
+  `*.verron.pro` subdomains instead of origin-scoped `localStorage`, so accepting
+  once suppresses the banner on every site until the cookie expires.
+
 == 1.0.18
 
 * Configurable landing layout via `<custom><layout>landing|module</layout></custom>`

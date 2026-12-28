@@ -290,6 +290,34 @@ echo "Hello, World!"
 mvn clean install
 ----
 
+=== Diagrams
+
+Mermaid, PlantUML and Graphviz/DOT listings render as diagrams with the source
+next to the rendered output, just like fenced diagram blocks on the blog. Click
+a rendered diagram to zoom. Mermaid runs locally in the browser; PlantUML and
+DOT are rendered through Kroki (configurable with `<custom><diagrams><krokiUrl>`).
+
+[source,asciidoc]
+-----
+[mermaid]
+----
+flowchart LR
+  Source[AsciiDoc] --> Doxia[Doxia site]
+  Doxia --> Skin[Maven Skin]
+  Skin --> Diagram[Mermaid SVG]
+----
+-----
+
+Renders as:
+
+[mermaid]
+----
+flowchart LR
+  Source[AsciiDoc] --> Doxia[Doxia site]
+  Doxia --> Skin[Maven Skin]
+  Skin --> Diagram[Mermaid SVG]
+----
+
 === Cross-References and Links
 
 [source,asciidoc]

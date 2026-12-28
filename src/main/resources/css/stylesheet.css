@@ -545,8 +545,10 @@ a.poweredBy img {
     border-radius: 0;
 }
 
-pre.source {
-    padding: .5rem .75rem;
+pre.source, .source pre {
+    /* Padding gives one-line blocks enough height for the absolutely positioned
+     * Copy button; the wider right inset keeps code text clear of it. */
+    padding: .5rem 4.75rem .5rem .75rem;
 }
 
 /* JXR (cross-referenced source) — colour matches our token set */
@@ -859,7 +861,7 @@ td.flake, .flake > td, tr.flake td {
     margin-top: .35rem;
 }
 
-.source pre {
+pre.source, .source pre {
     position: relative;
 }
 
@@ -1048,6 +1050,11 @@ td.flake, .flake > td, tr.flake td {
 
     .search-card input[type='search'] {
         min-height: 44px;
+    }
+
+    /* The 44px Copy button would otherwise overflow a one-line code block. */
+    pre.source, .source pre {
+        min-height: 3.5rem;
     }
 }
 
