@@ -5,6 +5,13 @@
 * Persist the analytics-consent decision in a 12-month cookie shared across
   `*.verron.pro` subdomains instead of origin-scoped `localStorage`, so accepting
   once suppresses the banner on every site until the cookie expires.
+* Render Mermaid, PlantUML and DOT listings locally in the browser: Mermaid JS for
+  Mermaid, `@plantuml/core` and Viz.js for PlantUML and DOT. Kroki and Pako are no
+  longer used; when a renderer fails, the original diagram source stays visible as text.
+* Generate Mermaid, PlantUML and DOT themes from the site's live CSS design tokens
+  (`tokens.css`), following the exact light or dark palette of the active theme.
+* Detect diagram listings in Asciidoctor Doxia bare `<pre>` blocks as well as
+  fenced Markdown code blocks, and load renderer assets only on pages that need them.
 
 == 1.0.18
 
