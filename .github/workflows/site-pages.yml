@@ -24,7 +24,7 @@ on:
       enhancer_version:
         description: 'Version of pro.verron:maven-skin-reports'
         required: false
-        default: '1.0.0'
+        default: '1.0.1'
         type: string
 
 permissions:
