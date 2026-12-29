@@ -432,11 +432,221 @@
         var source = container.querySelector('.diagram-source');
         if (!source) return '';
         var clone = source.cloneNode(true);
-        clone.querySelectorAll('.copy-code').forEach(function (button) {
+        clone.querySelectorAll('.copy-code, .diagram-toolbar').forEach(function (button) {
             button.remove();
         });
         var code = clone.querySelector('code');
         return (code || clone).textContent;
+    }
+
+    // Lightweight, token-driven syntax colouring for diagram sources.
+    // Every colour comes from the shared --hl-* tokens in tokens.css.
+    var HIGHLIGHT_RULES = {
+        mermaid: [
+            ['dk-const', /%%\{[^]*?\}%%/y],
+            ['dk-comment', /%%[^\r\n]*/y],
+            ['dk-str', /"(?:\\.|[^"\\])*"/y],
+            ['dk-str', /'(?:\\.|[^'\\])*'/y],
+            ['dk-entity', /#[0-9a-fA-F]{3,8}\b/y],
+            ['dk-num', /\b\d+(?:\.\d+)?\b/y],
+            ['dk-keyword', /\b(?:graph|flowchart|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|gitGraph|mindmap|timeline|journey|requirementDiagram|C4\w+|subgraph|end|direction|classDef|class|style|linkStyle|click|title|section|actor|participant|Note|note|activate|deactivate|alt|else|opt|loop|par|and|critical|break|rect|create|as|TB|TD|BT|RL|LR)\b/y],
+            ['dk-op', /(?:<-->|<->|-\.->|\.\.>|==>|-->|->|=>|:::|==|--)/y],
+            ['dk-attr', /[A-Za-z_][A-Za-z0-9_]*(?=\s*=)/y],
+            ['dk-op', /[=:;,]/y]
+        ],
+        plantuml: [
+            ['dk-const', /@start[a-z]+\b|@end[a-z]+\b/y],
+            ['dk-const', /!(?:theme\s+[A-Za-z0-9_-]+|include\S*|define\s+\S+|ifdef\s+\S+|ifndef\s+\S+|endif|\$?[A-Za-z_][A-Za-z0-9_]*\s*=)/y],
+            ['dk-str', /"(?:\\.|[^"\\])*"/y],
+            ['dk-entity', /#[0-9a-fA-F]{3,8}\b/y],
+            ['dk-entity', /\$[A-Za-z_][A-Za-z0-9_]*/y],
+            ['dk-num', /\b\d+(?:\.\d+)?\b/y],
+            ['dk-keyword', /\b(?:skinparam|title|caption|legend|note|hide|show|package|class|interface|enum|abstract|entity|database|component|node|cloud|folder|file|rectangle|actor|usecase|participant|boundary|control|collections|queue|stack|artifact|card|frame|storage|group|box|divider|if|then|else|endif|while|endwhile|fork|join|state|scale|footnote|header|footer|start|end|dateFormat|axisFormat|excludes|todayMarker|done|active|crit|milestone|left|right|top|bottom|direction)\b/y],
+            ['dk-op', /(?:<-->|<->|-\.->|\.\.>|==>|-->|->|=>|:::|==|--|\[\*\]|\.\.)/y],
+            ['dk-attr', /[A-Za-z_][A-Za-z0-9_]*(?=\s*=)/y],
+            ['dk-op', /[=:;,]/y]
+        ],
+        dot: [
+            ['dk-comment', /(?:\/\/[^\r\n]*|\/\*[^]*?\*\/)/y],
+            ['dk-str', /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/y],
+            ['dk-entity', /#[0-9a-fA-F]{3,8}\b/y],
+            ['dk-num', /\b\d+(?:\.\d+)?\b/y],
+            ['dk-keyword', /\b(?:strict|digraph|graph|subgraph|node|edge)\b/y],
+            ['dk-attr', /[A-Za-z_][A-Za-z0-9_]*(?=\s*=)/y],
+            ['dk-op', /(?:->|--)/y],
+            ['dk-op', /[=:;,\[\]{}()]/y]
+        ]
+    };
+    var BLOCK_COMMENTS = {
+        mermaid: null,
+        plantuml: {open: "/'", close: "'/"},
+        dot: {open: '/*', close: '*/'}
+    };
+
+    function appendHighlightedLine(parent, line, type, inBlock) {
+        var block = BLOCK_COMMENTS[type];
+        var rules = HIGHLIGHT_RULES[type] || [];
+        var pos = 0;
+
+        function appendPlain(text) {
+            if (text) parent.appendChild(document.createTextNode(text));
+        }
+
+        if (inBlock && block) {
+            var end = line.indexOf(block.close);
+            if (end === -1) {
+                parent.appendChild(createHighlightSpan('dk-comment', line));
+                return true;
+            }
+            parent.appendChild(createHighlightSpan('dk-comment', line.slice(0, end + block.close.length)));
+            pos = end + block.close.length;
+            inBlock = false;
+        }
+
+        while (pos < line.length) {
+            if (block) {
+                var openIndex = line.indexOf(block.open, pos);
+                if (openIndex !== -1) {
+                    highlightSegment(line.slice(pos, openIndex), rules, parent, appendPlain);
+                    var closeIndex = line.indexOf(block.close, openIndex + block.open.length);
+                    if (closeIndex === -1) {
+                        parent.appendChild(createHighlightSpan('dk-comment', line.slice(openIndex)));
+                        return true;
+                    }
+                    parent.appendChild(createHighlightSpan(
+                        'dk-comment', line.slice(openIndex, closeIndex + block.close.length)
+                    ));
+                    pos = closeIndex + block.close.length;
+                    continue;
+                }
+            }
+            pos += highlightSegment(line.slice(pos), rules, parent, appendPlain);
+        }
+        return false;
+    }
+
+    function createHighlightSpan(cls, text) {
+        var span = document.createElement('span');
+        span.className = cls;
+        span.textContent = text;
+        return span;
+    }
+
+    function highlightSegment(segment, rules, parent, appendPlain) {
+        var pos = 0;
+        var plain = '';
+        while (pos < segment.length) {
+            var matched = false;
+            for (var i = 0; i < rules.length; i++) {
+                var regex = rules[i][1];
+                regex.lastIndex = pos;
+                var m = regex.exec(segment);
+                if (m && m.index === pos && m[0]) {
+                    appendPlain(plain);
+                    plain = '';
+                    parent.appendChild(createHighlightSpan(rules[i][0], m[0]));
+                    pos += m[0].length;
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                plain += segment[pos];
+                pos++;
+            }
+        }
+        appendPlain(plain);
+        return pos;
+    }
+
+    function highlightSource(container) {
+        var src = container.querySelector('.diagram-source');
+        if (!src) return;
+        // The blog's Rouge highlighter emits inline-coloured spans on DOT;
+        // replace them with the same token-driven palette used by all diagrams.
+        var pre = src.querySelector(':scope > pre');
+        var code = pre && pre.querySelector(':scope > code');
+        var target = code || pre;
+        if (!target) return;
+        var clone = target.cloneNode(true);
+        clone.querySelectorAll('.copy-code').forEach(function (button) { button.remove(); });
+        var text = clone.textContent;
+        if (!text) return;
+
+        var fragment = document.createDocumentFragment();
+        var lines = text.split('\n');
+        var inBlock = false;
+        for (var i = 0; i < lines.length; i++) {
+            if (i) fragment.appendChild(document.createTextNode('\n'));
+            var line = lines[i];
+            if (container.dataset.diagramType === 'plantuml' && !inBlock && /^\s*'/.test(line)) {
+                fragment.appendChild(createHighlightSpan('dk-comment', line));
+                continue;
+            }
+            if (container.dataset.diagramType === 'dot' && !inBlock && /^\s*\/\//.test(line)) {
+                fragment.appendChild(createHighlightSpan('dk-comment', line));
+                continue;
+            }
+            inBlock = appendHighlightedLine(fragment, line, container.dataset.diagramType, inBlock);
+        }
+        var buttons = [];
+        if (!code) {
+            target.querySelectorAll(':scope > .copy-code').forEach(function (button) {
+                buttons.push(button);
+            });
+        }
+        target.textContent = '';
+        target.appendChild(fragment);
+        buttons.forEach(function (button) { target.appendChild(button); });
+    }
+
+    var VIEW_MODES = [
+        {id: 'diagram', label: 'Diagram'},
+        {id: 'text', label: 'Text'},
+        {id: 'split', label: 'Split'}
+    ];
+
+    function setDiagramView(wrapper, view, ready) {
+        wrapper.dataset.diagramView = view;
+        var src = wrapper.querySelector('.diagram-source');
+        var rend = wrapper.querySelector('.diagram-render');
+        if (src) src.hidden = view === 'diagram';
+        if (rend) rend.hidden = !ready || view === 'text';
+        wrapper.querySelectorAll('.diagram-view-button').forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.dataset.diagramViewButton === view));
+        });
+    }
+
+    function revealDiagram(wrapper) {
+        var toolbar = wrapper.querySelector('.diagram-toolbar');
+        if (toolbar) toolbar.hidden = false;
+        setDiagramView(wrapper, wrapper.dataset.diagramView || 'diagram', true);
+    }
+
+    function enhanceContainer(wrapper) {
+        var type = wrapper.dataset.diagramType;
+        if (!wrapper.querySelector('.diagram-toolbar')) {
+            var bar = createDiagramElement('diagram-toolbar');
+            bar.setAttribute('role', 'group');
+            bar.setAttribute('aria-label', 'Diagram view');
+            bar.hidden = true;
+            VIEW_MODES.forEach(function (mode) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'diagram-view-button';
+                button.dataset.diagramViewButton = mode.id;
+                button.textContent = mode.label;
+                button.setAttribute('aria-pressed', String(mode.id === 'diagram'));
+                button.addEventListener('click', function () {
+                    setDiagramView(wrapper, mode.id);
+                });
+                bar.appendChild(button);
+            });
+            wrapper.insertBefore(bar, wrapper.firstChild);
+        }
+        if (!wrapper.dataset.diagramView) wrapper.dataset.diagramView = 'diagram';
+        setDiagramView(wrapper, wrapper.dataset.diagramView, false);
+        highlightSource(wrapper);
     }
 
     function wrapPre(pre, type) {
@@ -456,12 +666,19 @@
         wrapper.appendChild(grid);
 
         pre.replaceWith(wrapper);
+        enhanceContainer(wrapper);
         return wrapper;
     }
 
     function unwrap(container) {
         var pre = container.querySelector('.diagram-source > pre');
-        if (pre && container.parentNode) container.replaceWith(pre);
+        if (pre) {
+            // Restore original source text without highlighting spans.
+            var clone = pre.cloneNode(true);
+            clone.querySelectorAll('.dk-comment, .dk-keyword, .dk-str, .dk-num, .dk-attr, .dk-const, .dk-entity, .dk-op')
+                .forEach(function (span) { span.replaceWith(document.createTextNode(span.textContent)); });
+            if (container.parentNode) container.replaceWith(clone);
+        }
     }
 
     var enginePromise = null;
@@ -559,6 +776,7 @@
         target.innerHTML = '';
         target.appendChild(slot);
         target.hidden = false;
+        revealDiagram(container);
         runMermaid();
         return Promise.resolve();
     }
@@ -578,6 +796,7 @@
                     if (target && container.isConnected) {
                         target.innerHTML = svg;
                         target.hidden = false;
+                        revealDiagram(container);
                     }
                     resolve();
                 },
@@ -609,6 +828,7 @@
                 target.innerHTML = '';
                 target.appendChild(svg);
                 target.hidden = false;
+                revealDiagram(container);
             }
         });
     }
@@ -685,6 +905,7 @@
             return ENGINE_TYPES[container.dataset.diagramType];
         });
         explicit.forEach(function (container) {
+            enhanceContainer(container);
             if (container.dataset.diagramType === 'mermaid' && window.mermaid) {
                 renderMermaid(container).catch(function () { unwrap(container); });
             }

@@ -292,13 +292,15 @@ mvn clean install
 
 === Diagrams
 
-Mermaid, PlantUML and Graphviz/DOT listings render as diagrams with the source
-next to the rendered output, just like fenced diagram blocks on the blog. Click
-a rendered diagram to zoom. All three render locally in the browser: Mermaid
-via Mermaid JS, PlantUML via `@plantuml/core`, and DOT via Viz.js. Their themes
-are generated from the site's CSS design tokens at render time, so diagrams use
-the exact light or dark palette of the active theme. If an engine fails to load
-or render, the original diagram source stays visible as text.
+Mermaid, PlantUML and Graphviz/DOT listings render as diagrams by default, just
+like fenced diagram blocks on the blog. Use the `Diagram` / `Text` / `Split`
+toolbar above each diagram to switch between the rendered diagram, the syntax‑coloured
+source, or both side by side. Click a rendered diagram to zoom. All three render
+locally in the browser: Mermaid via Mermaid JS, PlantUML via `@plantuml/core`,
+and DOT via Viz.js. Their themes are generated from the site's CSS design tokens
+at render time, so diagrams use the exact light or dark palette of the active
+theme. If an engine fails to load or render, the original diagram source stays
+visible as text.
 
 [source,asciidoc]
 -----

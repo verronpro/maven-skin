@@ -622,10 +622,65 @@ pre.prettyprint code span[style*="color:#d20" i] {
 }
 
 @media (min-width: 900px) {
-    .diagram-grid {
+    .diagram[data-diagram-view="split"] .diagram-grid {
         grid-template-columns: 1fr 1fr;
     }
 }
+
+.diagram-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    align-items: center;
+    padding: .35rem .5rem;
+    background: var(--cc-surface);
+    border: 1px solid var(--code-border);
+    border-bottom: 0;
+}
+
+.diagram-toolbar[hidden],
+.diagram-source[hidden],
+.diagram-render[hidden] {
+    display: none;
+}
+
+.diagram-view-button {
+    min-height: 24px;
+    padding: .2rem .6rem;
+    font: inherit;
+    font-size: .8rem;
+    color: var(--cc-text);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.diagram-view-button:hover {
+    border-color: var(--cc-border);
+    background: var(--cc-primary-05);
+}
+
+.diagram-view-button[aria-pressed="true"] {
+    color: var(--cc-primary-text);
+    background: var(--cc-primary-10);
+    border-color: var(--cc-primary);
+    font-weight: 600;
+}
+
+.diagram-view-button:focus-visible {
+    outline: 2px solid var(--cc-primary);
+    outline-offset: 1px;
+}
+
+.diagram-source .dk-comment { color: var(--hl-comment); font-style: italic; }
+.diagram-source .dk-keyword { color: var(--hl-keyword); }
+.diagram-source .dk-str { color: var(--hl-str); }
+.diagram-source .dk-num { color: var(--hl-num); }
+.diagram-source .dk-attr { color: var(--hl-attr); }
+.diagram-source .dk-const { color: var(--hl-const); }
+.diagram-source .dk-entity { color: var(--hl-entity); }
+.diagram-source .dk-op { color: var(--hl-op); }
 
 .diagram-source pre {
     max-height: 28rem;
@@ -1085,6 +1140,10 @@ pre.source, .source pre {
 
     a[href^="http"]::after {
         content: " (" attr(href) ")";
+    }
+
+    .diagram-toolbar {
+        display: none !important;
     }
 
     .diagram-grid {

@@ -1,5 +1,11 @@
 = Release Notes
 
+== 1.0.20
+
+* Diagrams now display the rendered diagram only by default. Each diagram has a
+  `Diagram` / `Text` / `Split` toolbar to switch to the source text or show both
+  side by side, with syntax colouring driven by the site's `--hl-*` design tokens.
+
 == 1.0.19
 
 * Persist the analytics-consent decision in a 12-month cookie shared across
