@@ -10,6 +10,7 @@
   </skin>
 
   <custom>
+    <layout>landing</layout>
     <social>
       <twitterSite>@j_verron</twitterSite>
     </social>

@@ -1,1 +1,48 @@
-include::../../../README.adoc[]
+= Maven Skin
+
+A resource-only Maven site skin JAR that gives every Verron.pro documentation site the
+same responsive, AsciiDoc-first layout — no Java code and no Maven plugin.
+
+xref:getting-started.adoc[Get started] xref:installation.adoc[Installation]
+
+`pro.verron:maven-skin` · Resource-only JAR · MIT License
+
+== Why this artifact exists
+
+Each documentation site in this ecosystem generates HTML through Maven Site and Doxia,
+which ships dated default styling. Rather than copying Velocity templates, CSS and
+JavaScript into every project, the look and behaviour live in one versioned artifact
+declared in `src/site/site.xml` as a `<skin>`:
+
+[source,xml]
+----
+<skin>
+  <groupId>pro.verron</groupId>
+  <artifactId>maven-skin</artifactId>
+  <version>1.0.20</version>
+</skin>
+----
+
+It is *not* a runtime library dependency: add it to the site descriptor, not to your
+project's `<dependencies>`. For AsciiDoc content, pair it with the
+xref:installation.adoc[recommended `maven-site-plugin` and Asciidoctor setup].
+
+== What the skin provides
+
+* *Theme*: shared design tokens with system-aware dark/light mode and a persisted toggle.
+* *Navigation*: header links, sidebar menus, breadcrumbs, mobile drawer, ecosystem cards
+  and search over `search.json` / `sitemap.xml`.
+* *Reading aids*: sidebar TOC auto-initialized when a page has at least two headings,
+  code copy buttons, and Mermaid/PlantUML/DOT diagram tooling.
+* *Publishing*: SEO/Open Graph/Twitter metadata and privacy-first analytics consent
+  (the banner appears by default; GA4 and Ahrefs scripts load only after opt-in).
+
+== Explore the documentation
+
+* xref:getting-started.adoc[Getting Started] — add the skin to a site.
+* xref:installation.adoc[Installation] — full plugin stack and `<custom>` options.
+* xref:best-practices.adoc[Best Practices] and xref:examples.adoc[Examples] — site patterns.
+* xref:toc.adoc[Table of Contents], xref:resources.adoc[Resources] and
+  xref:github-pages.adoc[GitHub Pages] — specific features.
+* xref:release-notes.adoc[Release Notes] — what changed in each version.
+

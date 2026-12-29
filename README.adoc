@@ -9,54 +9,42 @@
 image:{wrkf}/release.yml/badge.svg[Release Status,link={wrkf}/release.yml]
 image:{wrkf}/pages.yml/badge.svg[Documentation Status,link={wrkf}/pages.yml]
 
-== Introduction
+== What this artifact is
 
-A modern, tech-blog styled Maven site skin for open-source projects.
-It provides a clean aesthetic, automatic dark/light mode, and is optimized for AsciiDoc-based technical documentation.
+A resource-only Maven site skin JAR (Velocity templates, CSS, JS, images — no Java code,
+no Maven plugin) shared by Verron.pro documentation sites so generated HTML has one
+responsive, AsciiDoc-first look.
 
-This skin is used across all Verron.pro projects to ensure a consistent and professional look for generated documentation sites.
+== Quick start
 
-== Key Features
-
-* **Modern Design**: Clean, tech-blog aesthetic with high readability.
-* **Dark/Light Mode**: System-aware theme switching with a persisted manual toggle.
-* **Fully Responsive**: Optimized for all devices, from desktop to mobile.
-* **AsciiDoc First**: Enhanced styling for AsciiDoc elements, source blocks, and admonitions.
-* **Table of Contents**: Opt-in TOC generation through the skin's macros.
-* **SEO Ready**: Optimized structure for search engines.
-* **Privacy-aware Analytics**: Optional GA4 and Ahrefs load only after consent.
-
-== Quick Start
-
-To use this skin in your Maven project, add it to your `src/site/site.xml`:
+Declare it as a `<skin>` in `src/site/site.xml`, not as a project `<dependency>`:
 
 [source,xml]
 ----
 <skin>
   <groupId>pro.verron</groupId>
   <artifactId>maven-skin</artifactId>
-  <version>1.0.13</version>
+  <version>1.0.20</version>
 </skin>
 ----
 
-== Maven Coordinates
+For AsciiDoc sites, also configure `maven-site-plugin` with the Asciidoctor parser
+module; see the link:{docs}/installation.html[Installation Guide].
 
-[source,xml]
-----
-<dependency>
-    <groupId>pro.verron</groupId>
-    <artifactId>maven-skin</artifactId>
-    <version>1.0.13</version>
-</dependency>
-----
+== What it provides
+
+* Shared design tokens with system-aware dark/light mode and a persisted toggle.
+* Header links, sidebar menus, breadcrumbs, mobile drawer, ecosystem cards and search.
+* Sidebar TOC auto-initialized when a page has at least two headings, code copy buttons,
+  and Mermaid/PlantUML/DOT diagram tooling.
+* SEO/Open Graph/Twitter metadata and privacy-first analytics consent (GA4 and Ahrefs
+  load only after opt-in).
 
 == Documentation
 
-Comprehensive documentation, including installation and customization guides, is available at {docs}[{docs}].
-
-* link:{docs}/getting-started.html[Getting Started]
-* link:{docs}/installation.html[Installation Guide]
-* link:{docs}/examples.html[Examples & Best Practices]
+{docs}[{docs}] — link:{docs}/getting-started.html[Getting Started],
+link:{docs}/installation.html[Installation],
+link:{docs}/examples.html[Examples & Best Practices].
 
 == Author
 
